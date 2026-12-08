@@ -475,46 +475,24 @@ const BOT = [['Beige','#d9ccb1'],['Crema','#efe6d2'],['Blanco','#f3f3f1'],['Gris
 const TEE = BOT; // mismos colores que la cantimplora, para ir a juego
 const light = h => { const n = parseInt(h.slice(1), 16); return (.3 * (n >> 16) + .59 * (n >> 8 & 255) + .11 * (n & 255)) > 150; };
 const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
-// Cada diseño: [delante (detalle mínimo en el pecho izquierdo), detrás (lo gordo, centrado en el torso)].
-// Coordenadas sobre las fotos de 900 px: torso de x=160 a x=740, centro x=450; pecho izquierdo en x≈595.
+// Cada diseño: arte generado (img/kit/print-<id>-front/back.webp, blanco con alfa) teñido con la tinta vía máscara SVG.
+// Fotos de 900 px: centro del torso x=450; pecho izquierdo x≈595, y≈280; nombre del cliente abajo (y≈760).
 const G = (x, y, sz, t, c, extra = '') => `<text x="${x}" y="${y}" font-family="Graduate" font-size="${sz}" fill="${c}" text-anchor="middle" ${extra}>${t}</text>`;
-const A = (x, y, sz, t, c, extra = '') => `<text x="${x}" y="${y}" font-family="Alfa Slab One" font-size="${sz}" fill="${c}" text-anchor="middle" ${extra}>${t}</text>`;
-const arc = (id, d, sz, t, c, font = 'Alfa Slab One', ls = 1) => `<path id="${id}" d="${d}" fill="none"/><text font-family="${font}" font-size="${sz}" fill="${c}" text-anchor="middle" letter-spacing="${ls}"><textPath href="#${id}" startOffset="50%">${t}</textPath></text>`;
-const bell = (x, y, k, c) => `<g fill="${c}" transform="translate(${x} ${y}) scale(${k})"><rect x="-23" y="-10" width="8" height="20" rx="2"/><rect x="15" y="-10" width="8" height="20" rx="2"/><rect x="-15" y="-3" width="30" height="6"/></g>`;
-// corona de laurel: hojas a lo largo de dos arcos simétricos
-const laurel = (cx, cy, r, k, c) => { let h = '';
-  for (let i = 0; i < 9; i++) { const t = (25 + i * 15) * Math.PI / 180, dy = r * Math.cos(t), dx = r * Math.sin(t), deg = t * 180 / Math.PI;
-    for (const sd of [-1, 1]) { const x = (cx + sd * dx).toFixed(1), y = (cy + dy).toFixed(1);
-      h += `<ellipse cx="${x}" cy="${y}" rx="${14 * k}" ry="${5.5 * k}" fill="${c}" transform="rotate(${sd * (-deg - 25)} ${x} ${y})"/>`; } }
-  return h; };
+const ART = { beisbol: [285, 217, 820, 251], dorsal: [347, 144, 868, 647], laurel: [229, 212, 693, 757], barras: [206, 195, 644, 692], property: [291, 96, 726, 377] };
+// pinta el arte centrado en cx, empezando en top, dentro de una caja maxW×maxH
+const P = (id, side, cx, top, maxW, maxH, c) => { const [w, h] = side === 'front' ? ART[id].slice(0, 2) : ART[id].slice(2), k = Math.min(maxW / w, maxH / h), W = w * k, H = h * k, x = cx - W / 2, m = `m-${id}-${side}`;
+  return `<mask id="${m}" style="mask-type:alpha"><image href="img/kit/print-${id}-${side}.webp" x="${x}" y="${top}" width="${W}" height="${H}"/></mask><rect x="${x}" y="${top}" width="${W}" height="${H}" fill="${c}" mask="url(#${m})"/>`; };
+const F = id => c => P(id, 'front', 595, 245, 100, 75, c);
+const nm = (c, n) => G(450, 760, 16, n, c, 'letter-spacing="6"');
 const DES = {
-  'Club': [
-    // escudo pequeño: mancuerna con TRAINING CLUB en arco y EST. 26 debajo
-    (c) => `<circle cx="595" cy="280" r="54" fill="none" stroke="${c}" stroke-width="3"/><circle cx="595" cy="280" r="45" fill="none" stroke="${c}" stroke-width="1.2"/>` + arc('fC', 'M557 282 A38 38 0 0 1 633 282', 13, 'TRAINING CLUB', c, 'Alfa Slab One', 1.5) + bell(595, 286, .9, c) + A(595, 316, 11, 'EST. 26', c, 'letter-spacing="1.5"'),
-    // retro: letras slab con sombra desplazada en contorno
-    (c, n) => `<g transform="translate(5 5)" opacity=".55">${arc('aB2', 'M195 330 Q450 180 705 330', 40, 'JR TRAINING CLUB', 'none')}</g>`.replace('fill="none" text-anchor', `fill="none" stroke="${c}" stroke-width="2" text-anchor`) + arc('aB', 'M195 330 Q450 180 705 330', 40, 'JR TRAINING CLUB', c) + `<rect x="330" y="352" width="44" height="3" fill="${c}"/><rect x="526" y="352" width="44" height="3" fill="${c}"/>` + A(450, 362, 22, 'EST. 2026', c, 'letter-spacing="3"') + A(450, 440, 44, n, c, 'letter-spacing="2"')],
-  'Script': [
-    (c) => `<text x="595" y="275" font-family="Yellowtail" font-size="34" fill="${c}" text-anchor="middle">Juanjo Ramos</text>`,
-    (c, n) => `<text x="450" y="300" font-family="Yellowtail" font-size="104" fill="${c}" text-anchor="middle">Training Club</text><rect x="280" y="325" width="340" height="7" fill="${c}"/><rect x="280" y="341" width="340" height="3" fill="${c}"/>` + G(450, 405, 30, n, c, 'letter-spacing="6"')],
-  'Béisbol': [
-    // delante: JR en cursiva de béisbol con cola, pecho izquierdo
-    (c) => `<text x="595" y="292" font-family="Yellowtail" font-size="54" fill="${c}" text-anchor="middle" transform="rotate(-6 595 280)">JR</text><path d="M560 300 Q600 312 640 290" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`,
-    // detrás: nombre del cliente en cursiva de béisbol con cola, JR TRAINING CLUB debajo y JUANJO RAMOS abajo del todo
-    (c, n) => { const nm = n.charAt(0) + n.slice(1).toLowerCase();
-      return `<g transform="rotate(-7 450 300)"><text x="450" y="315" font-family="Yellowtail" font-size="${Math.min(130, 760 / Math.max(nm.length, 4))}" fill="${c}" text-anchor="middle">${nm}</text><path d="M330 345 Q470 365 640 318 Q660 312 668 300" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round"/></g>` + G(450, 420, 26, 'JR TRAINING CLUB', c, 'letter-spacing="5"') + G(450, 760, 16, 'JUANJO RAMOS', c, 'letter-spacing="6"'); }],
-  'Dorsal': [
-    (c) => arc('fD', 'M560 262 Q595 244 630 262', 13, 'TRAINING CLUB', c, 'Graduate', 1) + G(595, 300, 34, '26', c),
-    (c, n) => arc('aD', 'M250 300 Q450 190 650 300', 46, 'TRAINING CLUB', c, 'Graduate', 2) + G(450, 440, 130, '26', c) + `<rect x="345" y="462" width="210" height="9" fill="${c}"/><rect x="345" y="480" width="210" height="9" fill="${c}"/>` + G(450, 760, 16, n, c, 'letter-spacing="6"')],
-  'Laurel': [
-    (c) => laurel(595, 275, 30, .38, c) + bell(595, 275, .7, c),
-    (c, n) => arc('aL', 'M265 300 Q450 195 635 300', 38, 'JR ATHLETIC CLUB', c, 'Graduate', 2) + laurel(450, 385, 85, 1, c) + bell(450, 385, 2, c) + G(450, 500, 20, 'EST. 2026', c, 'letter-spacing="5"') + G(450, 760, 16, n, c, 'letter-spacing="6"')],
-  'Más fuerte': [
-    (c) => `<text x="450" y="262" font-family="Bowlby One SC" font-size="40" fill="${c}" text-anchor="middle">JR</text><text x="450" y="290" font-family="Bowlby One SC" font-size="17" fill="${c}" text-anchor="middle" letter-spacing="3">TRAINING CLUB</text>`,
-    // fútbol americano universitario: letra gorda  
-    (c, n) => { const B = (y, t, sz = 72) => `<text x="450" y="${y}" font-family="Bowlby One SC" font-size="${sz}" fill="${c}" text-anchor="middle">${t}</text>`;
-      return B(260, 'MÁS FUERTE', 66) + B(340, 'CADA') + B(420, 'SEMANA') + bell(450, 462, 1.2, c) + G(450, 512, 20, 'JR TRAINING CLUB', c, 'letter-spacing="6"') + G(450, 554, 28, n, c, 'letter-spacing="4"') ; }]
+  'Béisbol': [F('beisbol'), (c, n) => { const s = n.charAt(0) + n.slice(1).toLowerCase();
+    return `<text x="450" y="300" font-family="Yellowtail" font-size="${Math.min(120, 720 / Math.max(s.length, 4))}" fill="${c}" text-anchor="middle" transform="rotate(-7 450 290)">${s}</text>` + P('beisbol', 'back', 450, 285, 400, 140, c) + nm(c, 'JUANJO RAMOS'); }],
+  'Dorsal': [F('dorsal'), (c, n) => P('dorsal', 'back', 450, 190, 370, 320, c) + nm(c, n)],
+  'Laurel': [F('laurel'), (c, n) => P('laurel', 'back', 450, 185, 360, 330, c) + nm(c, n)],
+  'Bates': [F('barras'), (c, n) => P('barras', 'back', 450, 185, 360, 330, c) + nm(c, n)],
+  'Property': [F('property'), (c, n) => P('property', 'back', 450, 200, 380, 220, c) + nm(c, n)]
 };
-const kit = { d: 'Club', t: TEE[0], b: BOT[0] };
+const kit = { d: 'Béisbol', t: TEE[0], b: BOT[0] };
 function swatches(el, list, key) {
   el.innerHTML = list.map(([n, h], i) => `<button type="button" style="background:${h}" aria-label="${n}" data-i="${i}"></button>`).join('');
   el.onclick = e => { const b = e.target.closest('button'); if (b) { kit[key] = list[b.dataset.i]; paint(); } };
