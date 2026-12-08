@@ -127,6 +127,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px;cursor:pointer
 .plan .for{margin:20px 0 22px;color:var(--muted);font-size:16px;min-height:3.2em} .plan.hot .for{color:#dbe3ff}
 .plan ul{list-style:none;padding:0;margin:0 0 28px;display:grid;gap:10px;font-size:15px;font-weight:500}
 .plan li{display:flex;gap:10px} .plan li::before{content:"✓";color:var(--blue);font-weight:800} .plan.hot li::before{color:#fff}
+.plan li.plus::before{content:"+";font-size:18px;line-height:1.2}
 .plan .btn{width:100%} .plan.hot .btn--pri{background:#fff;color:var(--blue);box-shadow:0 6px 0 #0b2aa8}
 .plan>*{transition:opacity .4s} .plan:not(.on) .btn{pointer-events:none}
 .pnav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:8px}
@@ -190,7 +191,7 @@ footer nav{display:flex;gap:18px} footer a{text-decoration:none} footer a:hover{
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="#"><img src="favicon.svg" alt="">Juanjo Ramos</a>
-    <ul><li><a href="#calcula">Calcula tu progreso</a></li><li><a href="#incluye">Qué incluye</a></li><li><a href="#planes">Planes</a></li><li><a href="#faq">Preguntas</a></li></ul>
+    <ul><li><a href="#planes">Planes</a></li><li><a href="#calcula">Calcula tu progreso</a></li><li><a href="#incluye">Qué incluye</a></li><li><a href="#faq">Preguntas</a></li></ul>
     <a class="btn btn--pri" href="https://calendly.com/ramosexecutive1/nueva-reunion" target="_blank" rel="noopener">Reservar llamada</a>
   </div>
 </header>
@@ -217,6 +218,26 @@ footer nav{display:flex;gap:18px} footer a{text-decoration:none} footer a:hover{
     <span>Fuerza</span><b>✦</b><span>Técnica</span><b>✦</b><span>Constancia</span><b>✦</b><span>Seguimiento semanal</span><b>✦</b><span>Sin permanencia</span><b>✦</b>
     <span>Fuerza</span><b>✦</b><span>Técnica</span><b>✦</b><span>Constancia</span><b>✦</b><span>Seguimiento semanal</span><b>✦</b><span>Sin permanencia</span><b>✦</b>
   </div></div>
+</section>
+
+<section id="planes" class="plans">
+  <div class="wrap">
+    <div class="head rv">
+      <div><span class="tag">Planes</span><h2>Elige tu <span class="hl">plan.</span></h2></div>
+      <p class="muted">Cuanto más largo, más incluye: cada plan suma ventajas al anterior. Pasa de uno a otro con las flechas o deslizando. El precio te lo doy en la llamada gratuita.</p>
+    </div>
+    <div class="stage rv" id="stage" tabindex="0" aria-label="Selector de planes. Usa las flechas izquierda y derecha.">
+      <article class="plan " data-i="0" aria-label="Plan de 3 meses"><div class="dur">3<small>meses</small></div><p class="for">El punto de partida: todo lo esencial para entrenar con método.</p><ul><li>Plan de entrenamiento a tu medida</li><li>Revisión de técnica por vídeo</li><li>Check-in semanal con ajustes</li><li>WhatsApp directo conmigo</li></ul><a class="btn btn--pri" href="https://wa.me/34695277553?text=Hola%20Juanjo%2C%20me%20interesa%20el%20plan%20de%203%20meses" target="_blank" rel="noopener">Quiero el de 3 meses</a></article>
+      <article class="plan hot" data-i="1" aria-label="Plan de 6 meses"><span class="badge">El más elegido</span><div class="dur">6<small>meses</small></div><p class="for">Para transformar de verdad, con seguimiento cara a cara.</p><ul><li>Todo lo del plan de 3 meses</li><li class="plus">Videollamada 1 a 1 cada mes</li><li class="plus">Revisión mensual de fotos y medidas</li><li class="plus">Informe de progreso con gráficas cada 3 meses</li></ul><a class="btn btn--pri" href="https://wa.me/34695277553?text=Hola%20Juanjo%2C%20me%20interesa%20el%20plan%20de%206%20meses" target="_blank" rel="noopener">Quiero el de 6 meses</a></article>
+      <article class="plan " data-i="2" aria-label="Plan de 9 meses"><span class="badge">Nuevo</span><div class="dur">9<small>meses</small></div><p class="for">Para no parar nunca: ni en vacaciones ni sin gimnasio.</p><ul><li>Todo lo del plan de 6 meses</li><li class="plus">Corrección de técnica en directo por videollamada</li><li class="plus">Planes de viaje y de casa para que no pierdas semanas</li><li class="plus">Test de fuerza trimestral con comparativa</li></ul><a class="btn btn--pri" href="https://wa.me/34695277553?text=Hola%20Juanjo%2C%20me%20interesa%20el%20plan%20de%209%20meses" target="_blank" rel="noopener">Quiero el de 9 meses</a></article>
+      <article class="plan " data-i="3" aria-label="Plan de 12 meses"><span class="badge">Todo incluido</span><div class="dur">12<small>meses</small></div><p class="for">El año completo: tu mejor versión, planificada por fases.</p><ul><li>Todo lo del plan de 9 meses</li><li class="plus">Planificación anual con objetivo y pico de forma</li><li class="plus">Prioridad máxima en respuestas</li><li class="plus">Sesión estratégica para planificar tu año 2</li><li class="plus">Mejor precio por mes</li></ul><a class="btn btn--pri" href="https://wa.me/34695277553?text=Hola%20Juanjo%2C%20me%20interesa%20el%20plan%20de%2012%20meses" target="_blank" rel="noopener">Quiero el de 12 meses</a></article>
+    </div>
+    <div class="pnav">
+      <button class="arrow" id="prev" aria-label="Plan anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <div class="dots" id="dots"><button aria-label="3 meses"></button><button aria-label="6 meses"></button><button aria-label="9 meses"></button><button aria-label="12 meses"></button></div>
+      <button class="arrow" id="next" aria-label="Plan siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
 </section>
 
 <section id="calcula">
@@ -268,25 +289,6 @@ footer nav{display:flex;gap:18px} footer a{text-decoration:none} footer a:hover{
       <article class="card rv"><div class="n">02</div><h3>Revisión de técnica</h3><p>Me mandas vídeos de tus series y te devuelvo correcciones concretas.</p></article>
       <article class="card rv"><div class="n">03</div><h3>Check-in semanal</h3><p>Cargas, fotos y sensaciones. Lo reviso y ajusto la semana siguiente.</p></article>
       <article class="card rv"><div class="n">04</div><h3>WhatsApp directo</h3><p>Las dudas del día a día, directas a mí. Sin intermediarios.</p></article>
-    </div>
-  </div>
-</section>
-
-<section id="planes" class="plans">
-  <div class="wrap">
-    <div class="head rv">
-      <div><span class="tag">Planes</span><h2>Elige tu <span class="hl">plan.</span></h2></div>
-      <p class="muted">Pasa de uno a otro con las flechas o deslizando. Te doy el precio en la llamada gratuita, sin compromiso.</p>
-    </div>
-    <div class="stage rv" id="stage" tabindex="0" aria-label="Selector de planes. Usa las flechas izquierda y derecha.">
-      <article class="plan " data-i="0" aria-roledescription="plan" aria-label="Plan de 3 meses"><div class="dur">3<small>meses</small></div><p class="for">Para arrancar con buen pie y crear el hábito.</p><ul><li>Plan de entrenamiento a tu medida</li><li>Revisión de técnica por vídeo</li><li>Check-in semanal</li><li>WhatsApp directo conmigo</li></ul><a class="btn btn--pri" href="https://wa.me/34695277553?text=Hola%20Juanjo%2C%20me%20interesa%20el%20plan%20de%203%20meses" target="_blank" rel="noopener">Quiero este plan</a></article>
-      <article class="plan hot" data-i="1" aria-roledescription="plan" aria-label="Plan de 6 meses"><span class="badge">El más elegido</span><div class="dur">6<small>meses</small></div><p class="for">Para transformar de verdad: tiempo de sobra para ver el cambio.</p><ul><li>Todo lo del plan de 3 meses</li><li>Bloques que progresan cada 4–6 semanas</li><li>Revisión de fotos y medidas</li><li>Prioridad en respuestas</li></ul><a class="btn btn--pri" href="https://wa.me/34695277553?text=Hola%20Juanjo%2C%20me%20interesa%20el%20plan%20de%206%20meses" target="_blank" rel="noopener">Quiero este plan</a></article>
-      <article class="plan " data-i="2" aria-roledescription="plan" aria-label="Plan de 12 meses"><div class="dur">12<small>meses</small></div><p class="for">Para quien va en serio: un año entero de progreso guiado.</p><ul><li>Todo lo del plan de 6 meses</li><li>Planificación anual por fases</li><li>Videollamada de revisión cada trimestre</li><li>Mejor precio por mes</li></ul><a class="btn btn--pri" href="https://wa.me/34695277553?text=Hola%20Juanjo%2C%20me%20interesa%20el%20plan%20de%2012%20meses" target="_blank" rel="noopener">Quiero este plan</a></article>
-    </div>
-    <div class="pnav">
-      <button class="arrow" id="prev" aria-label="Plan anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-      <div class="dots" id="dots"><button aria-label="3 meses"></button><button aria-label="6 meses"></button><button aria-label="12 meses"></button></div>
-      <button class="arrow" id="next" aria-label="Plan siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
   </div>
 </section>
