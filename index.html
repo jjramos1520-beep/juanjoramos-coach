@@ -471,8 +471,8 @@ const fit = () => stage.style.height = Math.max(...cards.map(c => c.offsetHeight
 addEventListener('resize', fit); fit(); go(0);
 
 // Simulador del kit: colores y diseños retro, con el nombre del cliente en directo
-const TEE = [['Crema','#efe6d2'],['Blanco','#fafafa'],['Gris jaspeado','#b9bbbd'],['Negro','#1d1d1f'],['Azul marino','#1d2a4a'],['Azul','#1f4bff'],['Verde botella','#1f4a35'],['Verde oliva','#6b6b3e'],['Burdeos','#6e1f2c'],['Rojo','#b8302a'],['Chocolate','#5a3b2a']];
 const BOT = [['Beige','#d9ccb1'],['Crema','#efe6d2'],['Blanco','#f3f3f1'],['Gris piedra','#a8a6a0'],['Negro','#1d1d1f'],['Azul marino','#1d2a4a'],['Azul','#1f4bff'],['Celeste','#8fb6d9'],['Verde oliva','#6b6b3e'],['Verde oscuro','#1f4a35'],['Rojo','#b8302a'],['Burdeos','#6e1f2c'],['Rosa','#d9a9a9'],['Lavanda','#b7a9d6']];
+const TEE = BOT; // mismos colores que la cantimplora, para ir a juego
 const light = h => { const n = parseInt(h.slice(1), 16); return (.3 * (n >> 16) + .59 * (n >> 8 & 255) + .11 * (n & 255)) > 150; };
 const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 // Cada diseño: [delante (detalle mínimo en el pecho izquierdo), detrás (lo gordo, centrado en el torso)].
