@@ -142,6 +142,24 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px;cursor:pointer
 .dots button[aria-current=true]{width:34px;background:var(--blue)}
 @media (max-width:620px){.stage{height:640px}.plan{padding:28px 24px}}
 
+
+/* Ventana para pedir nombre antes de abrir WhatsApp */
+dialog.ask{border:0;border-radius:28px;padding:34px;width:min(460px,92vw);color:var(--ink);box-shadow:0 40px 100px -30px rgb(10 20 51 / .5)}
+dialog.ask::backdrop{background:rgb(10 20 51 / .55);backdrop-filter:blur(4px)}
+dialog.ask[open]{animation:pop .45s cubic-bezier(.22,1,.25,1)}
+@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.94)}}
+.ask h3{font:900 30px/1 var(--disp);font-stretch:115%;text-transform:uppercase;margin:0 0 6px}
+.ask p{margin:0 0 22px;color:var(--muted)}
+.ask label{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
+.ask input[type=text]{width:100%;height:54px;border:2px solid var(--line);border-radius:14px;padding:0 16px;font:500 17px var(--sans);margin-bottom:20px;outline:0;transition:border-color .2s}
+.ask input[type=text]:focus{border-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.chips input{position:absolute;opacity:0}
+.chips label{margin:0;padding:10px 14px;border:2px solid var(--line);border-radius:999px;font-weight:500;cursor:pointer;transition:all .2s}
+.chips input:checked+label{background:var(--blue);border-color:var(--blue);color:#fff}
+.chips input:focus-visible+label{outline:3px solid var(--blue);outline-offset:2px}
+.ask .btn{width:100%} .ask .x{position:absolute;top:16px;right:16px;width:38px;height:38px;border:0;border-radius:10px;background:var(--bg);font-size:20px;cursor:pointer}
+
 /* Qué incluye */
 .dark{background:var(--navy);color:#fff}
 .dark .muted{color:#a5b0d6} .dark .tag{background:rgb(255 255 255 / .1);color:#fff} .dark .tag::before{background:#7f9cff}
@@ -342,6 +360,24 @@ footer nav{display:flex;gap:18px} footer a{text-decoration:none} footer a:hover{
   </div>
 </footer>
 
+<dialog class="ask" id="ask">
+  <form method="dialog" id="askForm">
+    <button class="x" value="cancel" aria-label="Cerrar" formnovalidate>×</button>
+    <h3>Plan de <span id="askPlan" class="hl"></span></h3>
+    <p>Dos datos y te abro WhatsApp con el mensaje listo para enviar.</p>
+    <label for="askName">¿Cómo te llamas?</label>
+    <input type="text" id="askName" required autocomplete="given-name" placeholder="Tu nombre">
+    <label>¿Cuál es tu objetivo?</label>
+    <div class="chips">
+      <input type="radio" name="obj" id="o1" value="ganar músculo" checked><label for="o1">Ganar músculo</label>
+      <input type="radio" name="obj" id="o2" value="perder grasa"><label for="o2">Perder grasa</label>
+      <input type="radio" name="obj" id="o3" value="ganar fuerza"><label for="o3">Ganar fuerza</label>
+      <input type="radio" name="obj" id="o4" value="ponerme en forma"><label for="o4">Ponerme en forma</label>
+    </div>
+    <button class="btn btn--pri" value="ok">Abrir WhatsApp <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+</dialog>
+
 <script>
 const db = document.getElementById('db');
 if (matchMedia('(pointer:fine)').matches) addEventListener('pointermove', e => {
@@ -404,6 +440,26 @@ stage.addEventListener('pointerdown', e => x0 = e.clientX);
 stage.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) go(cur + (e.clientX < x0 ? 1 : -1)); x0 = null; });
 const fit = () => stage.style.height = Math.max(...cards.map(c => c.offsetHeight)) + 40 + 'px';
 addEventListener('resize', fit); fit(); go(0);
+
+// Al elegir plan: pedir nombre y objetivo y abrir WhatsApp con un mensaje completo
+const ask = $('ask'); let pick = null;
+cards.forEach(c => c.querySelector('.btn').addEventListener('click', e => {
+  e.preventDefault();
+  pick = { n: c.querySelector('.dur').firstChild.textContent.trim(), p: c.querySelector('.price b').textContent };
+  $('askPlan').textContent = pick.n + ' meses'; ask.showModal(); $('askName').focus();
+}));
+$('askForm').addEventListener('submit', e => {
+  if (e.submitter?.value !== 'ok') return;
+  const name = $('askName').value.trim(), obj = document.querySelector('[name=obj]:checked').value;
+  const msg = `¡Hola Juanjo! 👋 Soy ${name}.
+
+He visto tu web y quiero empezar con el *plan de ${pick.n} meses* (${pick.p}).
+
+🎯 Mi objetivo es ${obj}.
+
+¿Cuándo podemos hablar para arrancar? 💪`;
+  window.open('https://wa.me/34695277553?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+});
 
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
 document.querySelectorAll('.rv').forEach(el => io.observe(el));
