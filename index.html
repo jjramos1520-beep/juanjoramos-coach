@@ -151,7 +151,7 @@ dialog.ask[open]{animation:pop .45s cubic-bezier(.22,1,.25,1)}
 .ask h3{font:900 30px/1 var(--disp);font-stretch:115%;text-transform:uppercase;margin:0 0 6px}
 .ask p{margin:0 0 22px;color:var(--muted)}
 .ask label{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
-.ask input[type=text]{width:100%;height:54px;border:2px solid var(--line);border-radius:14px;padding:0 16px;font:500 17px var(--sans);margin-bottom:20px;outline:0;transition:border-color .2s}
+.ask input[type=text]{width:100%;height:54px;border:2px solid var(--line);border-radius:14px;padding:0 16px;font:500 17px var(--sans);margin-bottom:24px;outline:0;transition:border-color .2s}
 .ask input[type=text]:focus{border-color:var(--blue)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
 .chips input{position:absolute;opacity:0}
@@ -364,16 +364,9 @@ footer nav{display:flex;gap:18px} footer a{text-decoration:none} footer a:hover{
   <form method="dialog" id="askForm">
     <button class="x" value="cancel" aria-label="Cerrar" formnovalidate>×</button>
     <h3>Plan de <span id="askPlan" class="hl"></span></h3>
-    <p>Dos datos y te abro WhatsApp con el mensaje listo para enviar.</p>
+    <p>Dime tu nombre y te abro WhatsApp con el mensaje listo para enviar.</p>
     <label for="askName">¿Cómo te llamas?</label>
     <input type="text" id="askName" required autocomplete="given-name" placeholder="Tu nombre">
-    <label>¿Cuál es tu objetivo?</label>
-    <div class="chips">
-      <input type="radio" name="obj" id="o1" value="ganar músculo" checked><label for="o1">Ganar músculo</label>
-      <input type="radio" name="obj" id="o2" value="perder grasa"><label for="o2">Perder grasa</label>
-      <input type="radio" name="obj" id="o3" value="ganar fuerza"><label for="o3">Ganar fuerza</label>
-      <input type="radio" name="obj" id="o4" value="ponerme en forma"><label for="o4">Ponerme en forma</label>
-    </div>
     <button class="btn btn--pri" value="ok">Abrir WhatsApp <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
 </dialog>
@@ -450,12 +443,10 @@ cards.forEach(c => c.querySelector('.btn').addEventListener('click', e => {
 }));
 $('askForm').addEventListener('submit', e => {
   if (e.submitter?.value !== 'ok') return;
-  const name = $('askName').value.trim(), obj = document.querySelector('[name=obj]:checked').value;
+  const name = $('askName').value.trim();
   const msg = `¡Hola Juanjo! 👋 Soy ${name}.
 
 He visto tu web y quiero empezar con el *plan de ${pick.n} meses* (${pick.p}).
-
-🎯 Mi objetivo es ${obj}.
 
 ¿Cuándo podemos hablar para arrancar? 💪`;
   window.open('https://wa.me/34695277553?text=' + encodeURIComponent(msg), '_blank', 'noopener');
