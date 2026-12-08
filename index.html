@@ -490,6 +490,12 @@ const DES = {
   'Script': [
     (c) => `<text x="595" y="275" font-family="Yellowtail" font-size="34" fill="${c}" text-anchor="middle">Juanjo Ramos</text>`,
     (c, n) => `<text x="450" y="300" font-family="Yellowtail" font-size="104" fill="${c}" text-anchor="middle">Training Club</text><rect x="280" y="325" width="340" height="7" fill="${c}"/><rect x="280" y="341" width="340" height="3" fill="${c}"/>` + G(450, 405, 30, n, c, 'letter-spacing="6"')],
+  'Béisbol': [
+    // delante: JR en cursiva de béisbol con cola, pecho izquierdo
+    (c) => `<text x="595" y="292" font-family="Yellowtail" font-size="54" fill="${c}" text-anchor="middle" transform="rotate(-6 595 280)">JR</text><path d="M560 300 Q600 312 640 290" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`,
+    // detrás: nombre del cliente en cursiva de béisbol con cola, JR TRAINING CLUB debajo y JUANJO RAMOS abajo del todo
+    (c, n) => { const nm = n.charAt(0) + n.slice(1).toLowerCase();
+      return `<g transform="rotate(-7 450 300)"><text x="450" y="315" font-family="Yellowtail" font-size="${Math.min(130, 760 / Math.max(nm.length, 4))}" fill="${c}" text-anchor="middle">${nm}</text><path d="M330 345 Q470 365 640 318 Q660 312 668 300" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round"/></g>` + G(450, 420, 26, 'JR TRAINING CLUB', c, 'letter-spacing="5"') + G(450, 760, 16, 'JUANJO RAMOS', c, 'letter-spacing="6"'); }],
   'Más fuerte': [
     (c) => `<text x="450" y="262" font-family="Bowlby One SC" font-size="40" fill="${c}" text-anchor="middle">JR</text><text x="450" y="290" font-family="Bowlby One SC" font-size="17" fill="${c}" text-anchor="middle" letter-spacing="3">TRAINING CLUB</text>`,
     // fútbol americano universitario: letra gorda  
