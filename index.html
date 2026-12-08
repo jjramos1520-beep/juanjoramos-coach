@@ -496,9 +496,9 @@ const DES = {
     // nombre del cliente arriba, dorsal, y la marca abajo más pequeña
     (c, n) => arc('aV', 'M245 285 Q450 170 655 285', 54, n, c, 'Alfa Slab One', 2) + G(450, 500, 210, '26', 'none', `stroke="${c}" stroke-width="7"`) + G(450, 500, 210, '26', c, 'transform="translate(10 -10)" opacity=".9"') + `<text x="450" y="560" font-family="Archivo" font-weight="900" font-stretch="125%" font-size="22" fill="${c}" text-anchor="middle" letter-spacing="8">JUANJO RAMOS</text>`],
   'Más fuerte': [
-    (c) => `<text x="450" y="250" font-family="Archivo" font-weight="900" font-stretch="125%" font-size="15" fill="${c}" text-anchor="middle" letter-spacing="4">JR · TRAINING CLUB</text>`,
+    (c) => `<text x="450" y="262" font-family="Bowlby One SC" font-size="40" fill="${c}" text-anchor="middle">JR</text><text x="450" y="290" font-family="Bowlby One SC" font-size="17" fill="${c}" text-anchor="middle" letter-spacing="3">TRAINING CLUB</text>`,
     // fútbol americano universitario: letra gorda con sombra en contorno 
-    (c, n) => { const B = (y, t, sz = 72) => `<text x="456" y="${y + 6}" font-family="Bowlby One SC" font-size="${sz}" fill="none" stroke="${c}" stroke-width="2.5" text-anchor="middle">${t}</text><text x="450" y="${y}" font-family="Bowlby One SC" font-size="${sz}" fill="${c}" text-anchor="middle">${t}</text>`;
+    (c, n) => { const B = (y, t, sz = 72) => `<text x="453" y="${y + 6}" font-family="Bowlby One SC" font-size="${sz}" fill="none" stroke="${c}" stroke-width="2.5" text-anchor="middle">${t}</text><text x="447" y="${y}" font-family="Bowlby One SC" font-size="${sz}" fill="${c}" text-anchor="middle">${t}</text>`;
       return B(260, 'MÁS FUERTE', 66) + B(340, 'CADA') + B(420, 'SEMANA') + bell(450, 462, 1.2, c) + G(450, 512, 20, 'JR TRAINING CLUB', c, 'letter-spacing="6"') + G(450, 554, 28, n, c, 'letter-spacing="4"') ; }]
 };
 const kit = { d: 'Club', t: TEE[0], b: BOT[0] };
@@ -515,6 +515,7 @@ function paint() {
   document.querySelectorAll('.ph').forEach((f, i) => { const col = i < 2 ? kit.t[1] : kit.b[1]; f.style.setProperty('--c', col); f.style.setProperty('--hi', light(col) ? 0 : .07); });
   $('pF').innerHTML = DES[kit.d][0](ink); $('pB').innerHTML = DES[kit.d][1](ink, name);
   $('pBot').innerHTML = `<text transform="translate(124 500) rotate(-90)" text-anchor="middle" font-family="Archivo" font-weight="900" font-stretch="125%" font-size="${Math.min(46, 420 / Math.max(name.length, 1) * 1.3)}" fill="${bink}" letter-spacing="2">${name}</text><g fill="${bink}" transform="translate(91 770)"><rect y="0" width="8" height="22" rx="2"/><rect x="32" y="0" width="8" height="22" rx="2"/><rect x="8" y="8" width="24" height="6"/></g>`;
+  document.querySelectorAll('.pr text[letter-spacing]').forEach(t => t.setAttribute('x', +t.getAttribute('x') + t.getAttribute('letter-spacing') / 2)); // el espaciado añade hueco al final y descentra
   $('dName').textContent = kit.d; $('tName').textContent = kit.t[0]; $('bName').textContent = kit.b[0];
   document.querySelectorAll('#designs button').forEach(b => b.setAttribute('aria-pressed', b.textContent === kit.d));
   document.querySelectorAll('#teeSw button').forEach(b => b.setAttribute('aria-pressed', TEE[b.dataset.i] === kit.t));
