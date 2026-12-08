@@ -484,7 +484,7 @@ const ART = { beisbol: [285, 217, 820, 251], dorsal: [347, 144, 868, 647], laure
 // pinta el arte centrado en cx, empezando en top, dentro de una caja maxW×maxH
 const P = (id, side, cx, top, maxW, maxH, c) => { const [w, h] = side === 'front' ? ART[id].slice(0, 2) : ART[id].slice(2), k = Math.min(maxW / w, maxH / h), W = w * k, H = h * k, x = cx - W / 2, m = `m-${id}-${side}`;
   return `<mask id="${m}" style="mask-type:alpha"><image href="img/kit/print-${id}-${side}.webp" x="${x}" y="${top}" width="${W}" height="${H}"/></mask><rect x="${x}" y="${top}" width="${W}" height="${H}" fill="${c}" mask="url(#${m})"/>`; };
-const F = id => c => P(id, 'front', 595, 245, 100, 75, c);
+const F = id => c => P(id, 'front', 595, 300, 100, 75, c);
 const nm = (c, n) => G(450, 760, 16, n, c, 'letter-spacing="6"');
 const DES = {
   'Dorsal': [F('dorsal'), (c, n) => P('dorsal', 'back', 450, 190, 370, 320, c) + nm(c, n)],
