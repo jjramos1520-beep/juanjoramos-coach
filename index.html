@@ -71,18 +71,10 @@ h2{font-size:clamp(40px,6.4vw,84px)}
 .reto{display:inline-block;margin-top:14px;font-weight:500;color:var(--blue)}
 @media (max-width:920px){.hero .wrap{grid-template-columns:1fr}.scene{order:-1;height:230px!important}}
 
-/* Mancuerna 3D en CSS */
-.scene{height:460px;perspective:1100px;display:grid;place-items:center}
-.db{position:relative;width:0;height:0;transform-style:preserve-3d;transform:rotateX(calc(-18deg + var(--ry,0deg))) rotateY(var(--rx,0deg));transition:transform .6s var(--ease)}
-.spin{transform-style:preserve-3d;animation:spin 14s linear infinite}
-@keyframes spin{to{transform:rotateY(360deg)}}
-.bar{position:absolute;left:-150px;top:-7px;width:300px;height:14px;border-radius:7px;background:linear-gradient(#ffffff,#aab4cf 60%,#5c6787)}
-.bar.b2{transform:rotateX(90deg)}
-.plate{position:absolute;border-radius:50%;transform-style:preserve-3d}
-.plate i{position:absolute;inset:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px rgb(0 0 0 / .2)}
-.plate i:last-child{background:radial-gradient(circle,#0a1433 14%,var(--c) 15%,var(--c) 62%,rgb(255 255 255 / .3) 63%,var(--c) 66%)}
-.shadow{position:absolute;width:320px;height:40px;top:150px;left:-160px;border-radius:50%;background:radial-gradient(closest-side,rgb(10 20 51 / .3),transparent);transform:rotateX(90deg)}
-@media (max-width:920px){.db{scale:.58}}
+/* Mancuerna: foto realista generada con IA, fondo recortado a transparente */
+.scene{height:460px;display:grid;place-items:center;perspective:1000px}
+.scene img{width:min(130%,640px);height:auto;transform:rotateX(var(--ry,0deg)) rotateY(var(--rx,0deg));transition:transform .6s var(--ease);animation:float 5s ease-in-out infinite}
+@keyframes float{50%{translate:0 -14px}}
 
 /* Cinta */
 .ticker{margin-top:80px;background:var(--blue);color:#fff;transform:rotate(-1.5deg) scale(1.03);overflow:hidden;white-space:nowrap;padding:16px 0}
@@ -166,7 +158,7 @@ footer nav{display:flex;gap:18px} footer a{text-decoration:none} footer a:hover{
 /* Aparición al hacer scroll */
 .rv{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
 .rv.on{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.spin,.ticker div,.tag::before{animation:none}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){.scene img,.ticker div,.tag::before{animation:none}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -193,7 +185,7 @@ footer nav{display:flex;gap:18px} footer a{text-decoration:none} footer a:hover{
       <a class="reto" href="reto.html">¿Aún no lo tienes claro? Prueba gratis mi reto de 7 días →</a>
     </div>
     <div class="scene" aria-hidden="true">
-      <div class="db" id="db"><div class="spin" id="spin"></div></div>
+      <img id="db" src="img/mancuerna.webp" width="1200" height="800" alt="" fetchpriority="high">
     </div>
   </div>
   <div class="ticker" aria-hidden="true"><div>
@@ -301,25 +293,9 @@ footer nav{display:flex;gap:18px} footer a{text-decoration:none} footer a:hover{
 </footer>
 
 <script>
-// Mancuerna: cada disco son capas apiladas con translateZ (grosor real en 3D).
-const spin = document.getElementById('spin');
-const plates = [[150,'#0f2fc7'],[120,'#1f4bff'],[92,'#9fb4ff']]; // diámetro, color (de dentro a fuera)
-let html = '<div class="bar"></div><div class="bar b2"></div><div class="shadow"></div>';
-for (const side of [-1, 1]) {
-  let x = side * 92;
-  for (const [d, c] of plates) {
-    const layers = 6, thick = 16;
-    html += `<div class="plate" style="--c:${c};width:${d}px;height:${d}px;left:${-d/2}px;top:${-d/2}px;transform:translateX(${x}px) rotateY(90deg)">`;
-    for (let i = 0; i < layers; i++) html += `<i style="transform:translateZ(${(i/(layers-1)-.5)*thick}px)"></i>`;
-    html += '</div>';
-    x += side * (thick + 2);
-  }
-}
-spin.innerHTML = html;
-
 const db = document.getElementById('db');
 if (matchMedia('(pointer:fine)').matches) addEventListener('pointermove', e => {
-  db.style.setProperty('--rx', ((e.clientX / innerWidth) - .5) * 30 + 'deg');
+  db.style.setProperty('--rx', ((e.clientX / innerWidth) - .5) * 24 + 'deg');
   db.style.setProperty('--ry', ((e.clientY / innerHeight) - .5) * -16 + 'deg');
 }, { passive: true });
 
