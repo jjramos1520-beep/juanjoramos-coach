@@ -490,11 +490,6 @@ const DES = {
   'Script': [
     (c) => `<text x="595" y="275" font-family="Yellowtail" font-size="34" fill="${c}" text-anchor="middle">Juanjo Ramos</text>`,
     (c, n) => `<text x="450" y="300" font-family="Yellowtail" font-size="104" fill="${c}" text-anchor="middle">Training Club</text><rect x="280" y="325" width="340" height="7" fill="${c}"/><rect x="280" y="341" width="340" height="3" fill="${c}"/>` + G(450, 405, 30, n, c, 'letter-spacing="6"')],
-  'Setenta': [
-    // arcoíris de los 70 en pequeño con JR debajo, en el pecho izquierdo
-    (c) => [30, 23, 16].map(r => `<path d="M${595 - r} 270 A${r} ${r} 0 0 1 ${595 + r} 270" fill="none" stroke="${c}" stroke-width="4.5"/>`).join('') + A(595, 298, 20, 'JR', c),
-    // detrás: tres arcos retro, JR grande, TRAINING CLUB y el nombre
-    (c, n) => [130, 104, 78].map(r => `<path d="M${450 - r} 330 A${r} ${r} 0 0 1 ${450 + r} 330" fill="none" stroke="${c}" stroke-width="16"/>`).join('') + A(450, 326, 50, 'JR', c) + `<text x="450" y="400" font-family="Bowlby One SC" font-size="40" fill="${c}" text-anchor="middle">TRAINING CLUB</text>` + A(450, 450, 28, n, c, 'letter-spacing="3"')],
   'Más fuerte': [
     (c) => `<text x="450" y="262" font-family="Bowlby One SC" font-size="40" fill="${c}" text-anchor="middle">JR</text><text x="450" y="290" font-family="Bowlby One SC" font-size="17" fill="${c}" text-anchor="middle" letter-spacing="3">TRAINING CLUB</text>`,
     // fútbol americano universitario: letra gorda  
