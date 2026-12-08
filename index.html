@@ -18,7 +18,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Geist:wght@400;500;600&family=Graduate&family=Yellowtail&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Geist:wght@400;500;600&family=Alfa+Slab+One&family=Graduate&family=Yellowtail&display=swap" rel="stylesheet">
 <style>
 /* Rebranding 2026-12: blanco nítido + azul eléctrico, titulares Archivo ancho y gordo. Sin librerías. */
 :root{
@@ -396,8 +396,8 @@ footer nav{display:flex;gap:18px} footer a{text-decoration:none} footer a:hover{
     <div class="kitbox" id="kitbox">
       <label>Diseña tu kit de bienvenida <span class="muted" style="font-weight:400">(simulación)</span></label>
       <div class="prev">
-        <figure class="ph" style="aspect-ratio:900/733"><div class="col" style="--m:url(img/kit/tee-front.webp)"></div><svg class="pr" id="pF" viewBox="0 0 900 733"></svg><img src="img/kit/tee-front.webp" alt=""><img class="hi" src="img/kit/tee-front.webp" alt=""><figcaption>Delante</figcaption></figure>
-        <figure class="ph" style="aspect-ratio:900/755"><div class="col" style="--m:url(img/kit/tee-back.webp)"></div><svg class="pr" id="pB" viewBox="0 0 900 755"></svg><img src="img/kit/tee-back.webp" alt=""><img class="hi" src="img/kit/tee-back.webp" alt=""><figcaption>Detrás</figcaption></figure>
+        <figure class="ph" style="aspect-ratio:900/868"><div class="col" style="--m:url(img/kit/tee-front.webp)"></div><svg class="pr" id="pF" viewBox="0 0 900 868"></svg><img src="img/kit/tee-front.webp" alt=""><img class="hi" src="img/kit/tee-front.webp" alt=""><figcaption>Delante</figcaption></figure>
+        <figure class="ph" style="aspect-ratio:900/867"><div class="col" style="--m:url(img/kit/tee-back.webp)"></div><svg class="pr" id="pB" viewBox="0 0 900 867"></svg><img src="img/kit/tee-back.webp" alt=""><img class="hi" src="img/kit/tee-back.webp" alt=""><figcaption>Detrás</figcaption></figure>
         <figure class="ph" style="aspect-ratio:222/900"><div class="col" style="--m:url(img/kit/bottle-body.webp)"></div><svg class="pr" id="pBot" viewBox="0 0 222 900"></svg><img src="img/kit/bottle.webp" alt=""><img class="hi" src="img/kit/bottle.webp" alt=""><figcaption>Cantimplora</figcaption></figure>
       </div>
       <div class="opt">Camiseta · diseño <span id="dName"></span></div><div class="designs" id="designs"></div>
@@ -476,21 +476,27 @@ const TEE = [['Crema','#efe6d2'],['Blanco','#fafafa'],['Gris jaspeado','#b9bbbd'
 const BOT = [['Beige','#d9ccb1'],['Crema','#efe6d2'],['Blanco','#f3f3f1'],['Gris piedra','#a8a6a0'],['Negro','#1d1d1f'],['Azul marino','#1d2a4a'],['Azul','#1f4bff'],['Celeste','#8fb6d9'],['Verde oliva','#6b6b3e'],['Verde oscuro','#1f4a35'],['Rojo','#b8302a'],['Burdeos','#6e1f2c'],['Rosa','#d9a9a9'],['Lavanda','#b7a9d6']];
 const light = h => { const n = parseInt(h.slice(1), 16); return (.3 * (n >> 16) + .59 * (n >> 8 & 255) + .11 * (n & 255)) > 150; };
 const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
-// Cada diseño: [delante (detalle mínimo), detrás (lo gordo)]. Coordenadas sobre las fotos (900 px de ancho).
+// Cada diseño: [delante (detalle mínimo en el pecho izquierdo), detrás (lo gordo, centrado en el torso)].
+// Coordenadas sobre las fotos de 900 px: torso de x=160 a x=740, centro x=450; pecho izquierdo en x≈595.
 const G = (x, y, sz, t, c, extra = '') => `<text x="${x}" y="${y}" font-family="Graduate" font-size="${sz}" fill="${c}" text-anchor="middle" ${extra}>${t}</text>`;
+const A = (x, y, sz, t, c, extra = '') => `<text x="${x}" y="${y}" font-family="Alfa Slab One" font-size="${sz}" fill="${c}" text-anchor="middle" ${extra}>${t}</text>`;
+const arc = (id, d, sz, t, c, font = 'Alfa Slab One', ls = 1) => `<path id="${id}" d="${d}" fill="none"/><text font-family="${font}" font-size="${sz}" fill="${c}" text-anchor="middle" letter-spacing="${ls}"><textPath href="#${id}" startOffset="50%">${t}</textPath></text>`;
+const bell = (x, y, k, c) => `<g fill="${c}" transform="translate(${x} ${y}) scale(${k})"><rect x="-23" y="-10" width="8" height="20" rx="2"/><rect x="15" y="-10" width="8" height="20" rx="2"/><rect x="-15" y="-3" width="30" height="6"/></g>`;
 const DES = {
   'Club': [
-    (c) => G(590, 215, 34, 'JR', c),
-    (c, n) => `<path id="aB" d="M200 310 Q450 160 700 310" fill="none"/><text font-family="Graduate" font-size="50" fill="${c}" text-anchor="middle"><textPath href="#aB" startOffset="50%">JR TRAINING CLUB</textPath></text>` + G(450, 330, 24, 'EST. 2026', c, 'letter-spacing="6"') + G(450, 420, 40, n, c)],
+    (c) => bell(595, 205, 1.1, c),
+    // retro: letras slab con sombra desplazada en contorno
+    (c, n) => `<g transform="translate(5 5)" opacity=".55">${arc('aB2', 'M195 330 Q450 180 705 330', 40, 'JR TRAINING CLUB', 'none')}</g>`.replace('fill="none" text-anchor', `fill="none" stroke="${c}" stroke-width="2" text-anchor`) + arc('aB', 'M195 330 Q450 180 705 330', 40, 'JR TRAINING CLUB', c) + `<rect x="330" y="352" width="44" height="3" fill="${c}"/><rect x="526" y="352" width="44" height="3" fill="${c}"/>` + A(450, 362, 22, 'EST. 2026', c, 'letter-spacing="3"') + A(450, 440, 44, n, c, 'letter-spacing="2"')],
   'Script': [
-    (c) => `<text x="585" y="215" font-family="Yellowtail" font-size="34" fill="${c}" text-anchor="middle">Juanjo Ramos</text>`,
-    (c, n) => `<text x="450" y="285" font-family="Yellowtail" font-size="104" fill="${c}" text-anchor="middle">Training Club</text><rect x="280" y="310" width="340" height="7" fill="${c}"/><rect x="280" y="326" width="340" height="3" fill="${c}"/>` + G(450, 390, 30, n, c, 'letter-spacing="6"')],
+    (c) => `<text x="595" y="212" font-family="Yellowtail" font-size="34" fill="${c}" text-anchor="middle">Juanjo Ramos</text>`,
+    (c, n) => `<text x="450" y="300" font-family="Yellowtail" font-size="104" fill="${c}" text-anchor="middle">Training Club</text><rect x="280" y="325" width="340" height="7" fill="${c}"/><rect x="280" y="341" width="340" height="3" fill="${c}"/>` + G(450, 405, 30, n, c, 'letter-spacing="6"')],
   'Varsity': [
-    (c) => G(590, 215, 30, '26', c),
-    (c, n) => `<path id="aV" d="M290 250 Q450 160 610 250" fill="none"/><text font-family="Graduate" font-size="40" fill="${c}" text-anchor="middle" letter-spacing="3"><textPath href="#aV" startOffset="50%">JUANJO RAMOS</textPath></text>` + G(450, 440, 210, '26', 'none', `stroke="${c}" stroke-width="7"`) + G(450, 440, 210, '26', c, 'transform="translate(10 -10)" opacity=".9"') + G(450, 500, 32, n, c, 'letter-spacing="4"')],
+    (c) => `<circle cx="595" cy="203" r="30" fill="none" stroke="${c}" stroke-width="3"/>` + A(595, 214, 26, 'JR', c),
+    // nombre del cliente arriba, dorsal, y la marca abajo más pequeña
+    (c, n) => arc('aV', 'M245 285 Q450 170 655 285', 54, n, c, 'Alfa Slab One', 2) + G(450, 500, 210, '26', 'none', `stroke="${c}" stroke-width="7"`) + G(450, 500, 210, '26', c, 'transform="translate(10 -10)" opacity=".9"') + `<text x="450" y="560" font-family="Archivo" font-weight="900" font-stretch="125%" font-size="22" fill="${c}" text-anchor="middle" letter-spacing="8">JUANJO RAMOS</text>`],
   'Más fuerte': [
-    (c) => G(585, 212, 18, 'MÁS FUERTE', c, 'letter-spacing="4"'),
-    (c, n) => G(450, 240, 64, 'MÁS FUERTE', c) + G(450, 310, 64, 'CADA', c) + G(450, 380, 64, 'SEMANA', c) + `<g fill="${c}"><rect x="414" y="410" width="10" height="28" rx="2"/><rect x="476" y="410" width="10" height="28" rx="2"/><rect x="424" y="421" width="52" height="6"/></g>` + G(450, 476, 20, 'JR TRAINING CLUB', c, 'letter-spacing="6"') + G(450, 520, 26, n, c, 'letter-spacing="4"')]
+    (c) => `<text x="595" y="210" font-family="Archivo" font-weight="900" font-stretch="125%" font-size="14" fill="${c}" text-anchor="middle" letter-spacing="3">JR · TRAINING CLUB</text>`,
+    (c, n) => G(450, 255, 64, 'MÁS FUERTE', c) + G(450, 325, 64, 'CADA', c) + G(450, 395, 64, 'SEMANA', c) + bell(450, 440, 1.2, c) + G(450, 496, 20, 'JR TRAINING CLUB', c, 'letter-spacing="6"') + G(450, 540, 26, n, c, 'letter-spacing="4"')]
 };
 const kit = { d: 'Club', t: TEE[0], b: BOT[0] };
 function swatches(el, list, key) {
@@ -512,7 +518,7 @@ function paint() {
   document.querySelectorAll('#botSw button').forEach(b => b.setAttribute('aria-pressed', BOT[b.dataset.i] === kit.b));
 }
 $('askName').addEventListener('input', paint); paint();
-Promise.all(['40px Yellowtail', '40px Graduate', '900 40px Archivo'].map(f => document.fonts.load(f))).then(paint); // las fuentes del SVG llegan tarde
+Promise.all(['40px Yellowtail', '40px Graduate', '40px "Alfa Slab One"', '900 40px Archivo'].map(f => document.fonts.load(f))).then(paint); // las fuentes del SVG llegan tarde
 
 // Al elegir plan: pedir nombre y objetivo y abrir WhatsApp con un mensaje completo
 const ask = $('ask'); let pick = null;
