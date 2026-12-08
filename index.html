@@ -18,7 +18,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Geist:wght@400;500;600&family=Alfa+Slab+One&family=Graduate&family=Yellowtail&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Geist:wght@400;500;600&family=Alfa+Slab+One&family=Bowlby+One+SC&family=Graduate&family=Yellowtail&display=swap" rel="stylesheet">
 <style>
 /* Rebranding 2026-12: blanco nítido + azul eléctrico, titulares Archivo ancho y gordo. Sin librerías. */
 :root{
@@ -483,19 +483,23 @@ const arc = (id, d, sz, t, c, font = 'Alfa Slab One', ls = 1) => `<path id="${id
 const bell = (x, y, k, c) => `<g fill="${c}" transform="translate(${x} ${y}) scale(${k})"><rect x="-23" y="-10" width="8" height="20" rx="2"/><rect x="15" y="-10" width="8" height="20" rx="2"/><rect x="-15" y="-3" width="30" height="6"/></g>`;
 const DES = {
   'Club': [
-    (c) => bell(595, 205, 1.1, c),
+    // escudo pequeño: mancuerna con TRAINING CLUB en arco y EST. 26 debajo
+    (c) => `<circle cx="595" cy="280" r="54" fill="none" stroke="${c}" stroke-width="3"/><circle cx="595" cy="280" r="45" fill="none" stroke="${c}" stroke-width="1.2"/>` + arc('fC', 'M557 282 A38 38 0 0 1 633 282', 13, 'TRAINING CLUB', c, 'Alfa Slab One', 1.5) + bell(595, 286, .9, c) + A(595, 316, 11, 'EST. 26', c, 'letter-spacing="1.5"'),
     // retro: letras slab con sombra desplazada en contorno
     (c, n) => `<g transform="translate(5 5)" opacity=".55">${arc('aB2', 'M195 330 Q450 180 705 330', 40, 'JR TRAINING CLUB', 'none')}</g>`.replace('fill="none" text-anchor', `fill="none" stroke="${c}" stroke-width="2" text-anchor`) + arc('aB', 'M195 330 Q450 180 705 330', 40, 'JR TRAINING CLUB', c) + `<rect x="330" y="352" width="44" height="3" fill="${c}"/><rect x="526" y="352" width="44" height="3" fill="${c}"/>` + A(450, 362, 22, 'EST. 2026', c, 'letter-spacing="3"') + A(450, 440, 44, n, c, 'letter-spacing="2"')],
   'Script': [
-    (c) => `<text x="595" y="212" font-family="Yellowtail" font-size="34" fill="${c}" text-anchor="middle">Juanjo Ramos</text>`,
+    (c) => `<text x="595" y="275" font-family="Yellowtail" font-size="34" fill="${c}" text-anchor="middle">Juanjo Ramos</text>`,
     (c, n) => `<text x="450" y="300" font-family="Yellowtail" font-size="104" fill="${c}" text-anchor="middle">Training Club</text><rect x="280" y="325" width="340" height="7" fill="${c}"/><rect x="280" y="341" width="340" height="3" fill="${c}"/>` + G(450, 405, 30, n, c, 'letter-spacing="6"')],
   'Varsity': [
-    (c) => `<circle cx="595" cy="203" r="30" fill="none" stroke="${c}" stroke-width="3"/>` + A(595, 214, 26, 'JR', c),
+    // parche de chaqueta universitaria: JR en bloque con doble contorno
+    (c) => G(595, 300, 74, 'JR', 'none', `stroke="${c}" stroke-width="3"`) + G(595, 300, 74, 'JR', c, 'transform="translate(-4 -4)"'),
     // nombre del cliente arriba, dorsal, y la marca abajo más pequeña
     (c, n) => arc('aV', 'M245 285 Q450 170 655 285', 54, n, c, 'Alfa Slab One', 2) + G(450, 500, 210, '26', 'none', `stroke="${c}" stroke-width="7"`) + G(450, 500, 210, '26', c, 'transform="translate(10 -10)" opacity=".9"') + `<text x="450" y="560" font-family="Archivo" font-weight="900" font-stretch="125%" font-size="22" fill="${c}" text-anchor="middle" letter-spacing="8">JUANJO RAMOS</text>`],
   'Más fuerte': [
-    (c) => `<text x="595" y="210" font-family="Archivo" font-weight="900" font-stretch="125%" font-size="14" fill="${c}" text-anchor="middle" letter-spacing="3">JR · TRAINING CLUB</text>`,
-    (c, n) => G(450, 255, 64, 'MÁS FUERTE', c) + G(450, 325, 64, 'CADA', c) + G(450, 395, 64, 'SEMANA', c) + bell(450, 440, 1.2, c) + G(450, 496, 20, 'JR TRAINING CLUB', c, 'letter-spacing="6"') + G(450, 540, 26, n, c, 'letter-spacing="4"')]
+    (c) => `<text x="450" y="250" font-family="Archivo" font-weight="900" font-stretch="125%" font-size="15" fill="${c}" text-anchor="middle" letter-spacing="4">JR · TRAINING CLUB</text>`,
+    // fútbol americano universitario: letra gorda con sombra en contorno 
+    (c, n) => { const B = (y, t, sz = 72) => `<text x="456" y="${y + 6}" font-family="Bowlby One SC" font-size="${sz}" fill="none" stroke="${c}" stroke-width="2.5" text-anchor="middle">${t}</text><text x="450" y="${y}" font-family="Bowlby One SC" font-size="${sz}" fill="${c}" text-anchor="middle">${t}</text>`;
+      return B(260, 'MÁS FUERTE', 66) + B(340, 'CADA') + B(420, 'SEMANA') + bell(450, 462, 1.2, c) + G(450, 512, 20, 'JR TRAINING CLUB', c, 'letter-spacing="6"') + G(450, 554, 28, n, c, 'letter-spacing="4"') ; }]
 };
 const kit = { d: 'Club', t: TEE[0], b: BOT[0] };
 function swatches(el, list, key) {
@@ -517,7 +521,7 @@ function paint() {
   document.querySelectorAll('#botSw button').forEach(b => b.setAttribute('aria-pressed', BOT[b.dataset.i] === kit.b));
 }
 $('askName').addEventListener('input', paint); paint();
-Promise.all(['40px Yellowtail', '40px Graduate', '40px "Alfa Slab One"', '900 40px Archivo'].map(f => document.fonts.load(f))).then(paint); // las fuentes del SVG llegan tarde
+Promise.all(['40px Yellowtail', '40px Graduate', '40px "Alfa Slab One"', '40px "Bowlby One SC"', '900 40px Archivo'].map(f => document.fonts.load(f))).then(paint); // las fuentes del SVG llegan tarde
 
 // Al elegir plan: pedir nombre y objetivo y abrir WhatsApp con un mensaje completo
 const ask = $('ask'); let pick = null;
