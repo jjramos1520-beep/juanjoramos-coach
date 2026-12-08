@@ -485,16 +485,13 @@ const P = (id, side, cx, top, maxW, maxH, c) => { const [w, h] = side === 'front
 const F = id => c => P(id, 'front', 595, 245, 100, 75, c);
 const nm = (c, n) => G(450, 760, 16, n, c, 'letter-spacing="6"');
 const DES = {
-  'Béisbol': [F('beisbol'), (c, n) => { const t = n.charAt(0) + n.slice(1).toLowerCase(), fs = Math.min(150, 1150 / Math.max(t.length, 4)), w = .42 * fs * t.length, L = 450 - w / 2 - 10, R = 450 + w / 2 + 80, y = 300 + fs * .16;
-    // cola de béisbol: trazo afilado que nace bajo la primera letra y sube pasada la última
-    return `<g transform="rotate(-8 450 300)"><text x="450" y="300" font-family="Yellowtail" font-size="${fs}" fill="${c}" text-anchor="middle">${t}</text><path d="M${L} ${y} Q${450} ${y + 26} ${R} ${y - 44} Q${R - 40} ${y - 14} ${450} ${y + 18} Q${L + 40} ${y + 14} ${L} ${y} Z" fill="${c}"/></g>` + G(450, 410, 26, 'TRAINING CLUB', c, 'letter-spacing="5"') + nm(c, 'JUANJO RAMOS'); }],
   'Dorsal': [F('dorsal'), (c, n) => P('dorsal', 'back', 450, 190, 370, 320, c) + nm(c, n)],
   'Laurel': [F('laurel'), (c, n) => P('laurel', 'back', 450, 185, 360, 330, c) + nm(c, n)],
   'Bates': [F('barras'), (c, n) => P('barras', 'back', 450, 185, 360, 330, c) + nm(c, n)],
   'Banderines': [F('banderines'), (c, n) => P('banderines', 'back', 450, 185, 380, 300, c) + nm(c, n)],
   'Property': [F('property'), (c, n) => P('property', 'back', 450, 200, 380, 220, c) + nm(c, n)]
 };
-const kit = { d: 'Béisbol', t: TEE[0], b: BOT[0] };
+const kit = { d: 'Dorsal', t: TEE[0], b: BOT[0] };
 function swatches(el, list, key) {
   el.innerHTML = list.map(([n, h], i) => `<button type="button" style="background:${h}" aria-label="${n}" data-i="${i}"></button>`).join('');
   el.onclick = e => { const b = e.target.closest('button'); if (b) { kit[key] = list[b.dataset.i]; paint(); } };
