@@ -478,18 +478,20 @@ const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&g
 // Cada diseño: arte generado (img/kit/print-<id>-front/back.webp, blanco con alfa) teñido con la tinta vía máscara SVG.
 // Fotos de 900 px: centro del torso x=450; pecho izquierdo x≈595, y≈280; nombre del cliente abajo (y≈760).
 const G = (x, y, sz, t, c, extra = '') => `<text x="${x}" y="${y}" font-family="Graduate" font-size="${sz}" fill="${c}" text-anchor="middle" ${extra}>${t}</text>`;
-const ART = { beisbol: [285, 217, 820, 251], dorsal: [347, 144, 868, 647], laurel: [229, 212, 693, 757], barras: [206, 195, 644, 692], property: [291, 96, 726, 377] };
+const ART = { beisbol: [285, 217, 820, 251], dorsal: [347, 144, 868, 647], laurel: [229, 212, 693, 757], barras: [206, 195, 644, 692], banderines: [308, 213, 813, 589], property: [291, 96, 726, 377] };
 // pinta el arte centrado en cx, empezando en top, dentro de una caja maxW×maxH
 const P = (id, side, cx, top, maxW, maxH, c) => { const [w, h] = side === 'front' ? ART[id].slice(0, 2) : ART[id].slice(2), k = Math.min(maxW / w, maxH / h), W = w * k, H = h * k, x = cx - W / 2, m = `m-${id}-${side}`;
   return `<mask id="${m}" style="mask-type:alpha"><image href="img/kit/print-${id}-${side}.webp" x="${x}" y="${top}" width="${W}" height="${H}"/></mask><rect x="${x}" y="${top}" width="${W}" height="${H}" fill="${c}" mask="url(#${m})"/>`; };
 const F = id => c => P(id, 'front', 595, 245, 100, 75, c);
 const nm = (c, n) => G(450, 760, 16, n, c, 'letter-spacing="6"');
 const DES = {
-  'Béisbol': [F('beisbol'), (c, n) => { const s = n.charAt(0) + n.slice(1).toLowerCase();
-    return `<text x="450" y="300" font-family="Yellowtail" font-size="${Math.min(120, 720 / Math.max(s.length, 4))}" fill="${c}" text-anchor="middle" transform="rotate(-7 450 290)">${s}</text>` + P('beisbol', 'back', 450, 285, 400, 140, c) + nm(c, 'JUANJO RAMOS'); }],
+  'Béisbol': [F('beisbol'), (c, n) => { const t = n.charAt(0) + n.slice(1).toLowerCase(), fs = Math.min(150, 1150 / Math.max(t.length, 4)), w = .42 * fs * t.length, L = 450 - w / 2 - 10, R = 450 + w / 2 + 80, y = 300 + fs * .16;
+    // cola de béisbol: trazo afilado que nace bajo la primera letra y sube pasada la última
+    return `<g transform="rotate(-8 450 300)"><text x="450" y="300" font-family="Yellowtail" font-size="${fs}" fill="${c}" text-anchor="middle">${t}</text><path d="M${L} ${y} Q${450} ${y + 26} ${R} ${y - 44} Q${R - 40} ${y - 14} ${450} ${y + 18} Q${L + 40} ${y + 14} ${L} ${y} Z" fill="${c}"/></g>` + G(450, 410, 26, 'TRAINING CLUB', c, 'letter-spacing="5"') + nm(c, 'JUANJO RAMOS'); }],
   'Dorsal': [F('dorsal'), (c, n) => P('dorsal', 'back', 450, 190, 370, 320, c) + nm(c, n)],
   'Laurel': [F('laurel'), (c, n) => P('laurel', 'back', 450, 185, 360, 330, c) + nm(c, n)],
   'Bates': [F('barras'), (c, n) => P('barras', 'back', 450, 185, 360, 330, c) + nm(c, n)],
+  'Banderines': [F('banderines'), (c, n) => P('banderines', 'back', 450, 185, 380, 300, c) + nm(c, n)],
   'Property': [F('property'), (c, n) => P('property', 'back', 450, 200, 380, 220, c) + nm(c, n)]
 };
 const kit = { d: 'Béisbol', t: TEE[0], b: BOT[0] };
