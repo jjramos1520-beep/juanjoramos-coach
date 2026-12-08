@@ -75,8 +75,6 @@ h2{font-size:clamp(40px,6.4vw,84px)}
 .scene{height:460px;display:grid;place-items:center;perspective:1000px}
 .scene img{width:min(130%,640px);height:auto;transform:rotateX(var(--ry,0deg)) rotateY(var(--rx,0deg));transition:transform .6s var(--ease);animation:float 5s ease-in-out infinite}
 @keyframes float{50%{translate:0 -14px}}
-.scene{position:relative}.scene canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}
-.scene.r3d canvas{opacity:1}.scene.r3d img{opacity:0}
 
 /* Cinta */
 .ticker{margin-top:80px;background:var(--blue);color:#fff;transform:rotate(-1.5deg) scale(1.03);overflow:hidden;white-space:nowrap;padding:16px 0}
@@ -113,6 +111,31 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px;cursor:pointer
 .note{font-size:13px;color:var(--muted);margin:12px 0 0}
 .diff{font:900 clamp(20px,2.2vw,26px)/1.15 var(--disp);font-stretch:112%;text-transform:uppercase;margin:4px 0 18px}
 @media (max-width:920px){.calc{grid-template-columns:1fr}}
+
+
+/* Selector de planes: la tarjeta activa crece al centro, las demás se encogen a los lados */
+.plans{overflow:hidden}
+.stage{position:relative;height:600px;touch-action:pan-y;user-select:none}
+.plan{position:absolute;left:50%;top:0;width:min(420px,84vw);margin-left:calc(min(420px,84vw) / -2);background:var(--white);border:1px solid var(--line);border-radius:28px;padding:34px 32px;
+  transform:translateX(calc(var(--d) * 78%)) scale(var(--s));opacity:var(--o);z-index:var(--z);filter:saturate(var(--sat));
+  transition:transform .75s cubic-bezier(.22,1,.25,1),opacity .6s,box-shadow .6s,filter .6s;cursor:pointer;box-shadow:0 10px 30px -20px rgb(10 20 51 / .3)}
+.plan.on{cursor:default;box-shadow:0 40px 80px -30px rgb(31 75 255 / .45)}
+.plan.hot{background:var(--blue);color:#fff;border-color:var(--blue)}
+.plan .badge{position:absolute;top:22px;right:22px;font:600 12px/1 var(--sans);letter-spacing:.05em;text-transform:uppercase;background:#fff;color:var(--blue);padding:8px 12px;border-radius:999px}
+.plan .dur{font:900 clamp(64px,9vw,96px)/.85 var(--disp);font-stretch:120%;letter-spacing:-.03em}
+.plan .dur small{display:block;font-size:.3em;letter-spacing:.02em;margin-top:8px}
+.plan .for{margin:20px 0 22px;color:var(--muted);font-size:16px;min-height:3.2em} .plan.hot .for{color:#dbe3ff}
+.plan ul{list-style:none;padding:0;margin:0 0 28px;display:grid;gap:10px;font-size:15px;font-weight:500}
+.plan li{display:flex;gap:10px} .plan li::before{content:"✓";color:var(--blue);font-weight:800} .plan.hot li::before{color:#fff}
+.plan .btn{width:100%} .plan.hot .btn--pri{background:#fff;color:var(--blue);box-shadow:0 6px 0 #0b2aa8}
+.plan>*{transition:opacity .4s} .plan:not(.on) .btn{pointer-events:none}
+.pnav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:8px}
+.arrow{width:56px;height:56px;border-radius:16px;border:2px solid var(--ink);background:var(--white);display:grid;place-items:center;cursor:pointer;transition:transform .2s,background .2s,color .2s}
+.arrow:hover{background:var(--ink);color:#fff} .arrow:active{transform:scale(.92)} .arrow:disabled{opacity:.25;pointer-events:none}
+.arrow svg{width:22px;height:22px}
+.dots{display:flex;gap:8px} .dots button{width:10px;height:10px;border-radius:99px;border:0;padding:0;background:var(--line);cursor:pointer;transition:width .4s var(--ease),background .4s}
+.dots button[aria-current=true]{width:34px;background:var(--blue)}
+@media (max-width:620px){.stage{height:640px}.plan{padding:28px 24px}}
 
 /* Qué incluye */
 .dark{background:var(--navy);color:#fff}
@@ -167,7 +190,7 @@ footer nav{display:flex;gap:18px} footer a{text-decoration:none} footer a:hover{
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="#"><img src="favicon.svg" alt="">Juanjo Ramos</a>
-    <ul><li><a href="#calcula">Calcula tu progreso</a></li><li><a href="#incluye">Qué incluye</a></li><li><a href="#pasos">Cómo empezamos</a></li><li><a href="#faq">Preguntas</a></li></ul>
+    <ul><li><a href="#calcula">Calcula tu progreso</a></li><li><a href="#incluye">Qué incluye</a></li><li><a href="#planes">Planes</a></li><li><a href="#faq">Preguntas</a></li></ul>
     <a class="btn btn--pri" href="https://calendly.com/ramosexecutive1/nueva-reunion" target="_blank" rel="noopener">Reservar llamada</a>
   </div>
 </header>
@@ -187,7 +210,7 @@ footer nav{display:flex;gap:18px} footer a{text-decoration:none} footer a:hover{
       <a class="reto" href="reto.html">¿Aún no lo tienes claro? Prueba gratis mi reto de 7 días →</a>
     </div>
     <div class="scene" aria-hidden="true">
-      <img id="db" src="img/mancuerna.webp" width="1200" height="800" alt="" fetchpriority="high"><canvas id="db3d"></canvas>
+      <img id="db" src="img/mancuerna.webp" width="1200" height="800" alt="" fetchpriority="high">
     </div>
   </div>
   <div class="ticker" aria-hidden="true"><div>
@@ -245,6 +268,25 @@ footer nav{display:flex;gap:18px} footer a{text-decoration:none} footer a:hover{
       <article class="card rv"><div class="n">02</div><h3>Revisión de técnica</h3><p>Me mandas vídeos de tus series y te devuelvo correcciones concretas.</p></article>
       <article class="card rv"><div class="n">03</div><h3>Check-in semanal</h3><p>Cargas, fotos y sensaciones. Lo reviso y ajusto la semana siguiente.</p></article>
       <article class="card rv"><div class="n">04</div><h3>WhatsApp directo</h3><p>Las dudas del día a día, directas a mí. Sin intermediarios.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="planes" class="plans">
+  <div class="wrap">
+    <div class="head rv">
+      <div><span class="tag">Planes</span><h2>Elige tu <span class="hl">plan.</span></h2></div>
+      <p class="muted">Pasa de uno a otro con las flechas o deslizando. Te doy el precio en la llamada gratuita, sin compromiso.</p>
+    </div>
+    <div class="stage rv" id="stage" tabindex="0" aria-label="Selector de planes. Usa las flechas izquierda y derecha.">
+      <article class="plan " data-i="0" aria-roledescription="plan" aria-label="Plan de 3 meses"><div class="dur">3<small>meses</small></div><p class="for">Para arrancar con buen pie y crear el hábito.</p><ul><li>Plan de entrenamiento a tu medida</li><li>Revisión de técnica por vídeo</li><li>Check-in semanal</li><li>WhatsApp directo conmigo</li></ul><a class="btn btn--pri" href="https://wa.me/34695277553?text=Hola%20Juanjo%2C%20me%20interesa%20el%20plan%20de%203%20meses" target="_blank" rel="noopener">Quiero este plan</a></article>
+      <article class="plan hot" data-i="1" aria-roledescription="plan" aria-label="Plan de 6 meses"><span class="badge">El más elegido</span><div class="dur">6<small>meses</small></div><p class="for">Para transformar de verdad: tiempo de sobra para ver el cambio.</p><ul><li>Todo lo del plan de 3 meses</li><li>Bloques que progresan cada 4–6 semanas</li><li>Revisión de fotos y medidas</li><li>Prioridad en respuestas</li></ul><a class="btn btn--pri" href="https://wa.me/34695277553?text=Hola%20Juanjo%2C%20me%20interesa%20el%20plan%20de%206%20meses" target="_blank" rel="noopener">Quiero este plan</a></article>
+      <article class="plan " data-i="2" aria-roledescription="plan" aria-label="Plan de 12 meses"><div class="dur">12<small>meses</small></div><p class="for">Para quien va en serio: un año entero de progreso guiado.</p><ul><li>Todo lo del plan de 6 meses</li><li>Planificación anual por fases</li><li>Videollamada de revisión cada trimestre</li><li>Mejor precio por mes</li></ul><a class="btn btn--pri" href="https://wa.me/34695277553?text=Hola%20Juanjo%2C%20me%20interesa%20el%20plan%20de%2012%20meses" target="_blank" rel="noopener">Quiero este plan</a></article>
+    </div>
+    <div class="pnav">
+      <button class="arrow" id="prev" aria-label="Plan anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <div class="dots" id="dots"><button aria-label="3 meses"></button><button aria-label="6 meses"></button><button aria-label="12 meses"></button></div>
+      <button class="arrow" id="next" aria-label="Plan siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
   </div>
 </section>
@@ -334,67 +376,31 @@ function draw() {
 $('calcForm').addEventListener('input', draw); draw();
 console.assert(proj(100, 0, .02, 10) === 100 && proj(100, 12, .02, 14) > proj(100, 12, .009, 6), 'calc');
 
+// Selector de planes
+const cards = [...document.querySelectorAll('.plan')], dots = [...document.querySelectorAll('#dots button')], stage = $('stage');
+let cur = 0;
+function go(i) {
+  cur = Math.max(0, Math.min(cards.length - 1, i));
+  cards.forEach((c, k) => {
+    const d = k - cur, a = Math.abs(d);
+    c.style.cssText = `--d:${d};--s:${a ? .78 : 1};--o:${a > 1 ? 0 : a ? .55 : 1};--z:${9 - a};--sat:${a ? .6 : 1}`;
+    c.classList.toggle('on', !d); c.setAttribute('aria-hidden', !!d);
+  });
+  dots.forEach((b, k) => b.setAttribute('aria-current', k === cur));
+  $('prev').disabled = cur === 0; $('next').disabled = cur === cards.length - 1;
+}
+$('prev').onclick = () => go(cur - 1); $('next').onclick = () => go(cur + 1);
+dots.forEach((b, k) => b.onclick = () => go(k));
+cards.forEach((c, k) => c.addEventListener('click', () => k !== cur && go(k)));
+stage.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(cur - 1); if (e.key === 'ArrowRight') go(cur + 1); });
+let x0 = null;
+stage.addEventListener('pointerdown', e => x0 = e.clientX);
+stage.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) go(cur + (e.clientX < x0 ? 1 : -1)); x0 = null; });
+const fit = () => stage.style.height = Math.max(...cards.map(c => c.offsetHeight)) + 40 + 'px';
+addEventListener('resize', fit); fit(); go(0);
+
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
 document.querySelectorAll('.rv').forEach(el => io.observe(el));
-</script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">
-// Mancuerna 3D realista: goma hexagonal + acero cromado moleteado, reflejos de estudio. La foto queda de reserva.
-import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-const cv = document.getElementById('db3d'), box = cv.parentElement;
-const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace;
-const S = new THREE.Scene(), C = new THREE.PerspectiveCamera(32, 1, .1, 50);
-C.position.set(0, 1.1, 6.2); C.lookAt(0, 0, 0);
-S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture;
-const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(3, 4, 5); S.add(key);
-
-// Textura de moleteado (rombos) para el mango
-const k = document.createElement('canvas'); k.width = k.height = 128; const g = k.getContext('2d');
-g.fillStyle = '#888'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#fff'; g.lineWidth = 3;
-for (let i = -128; i < 256; i += 12) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 128, 128); g.stroke(); g.beginPath(); g.moveTo(i, 128); g.lineTo(i + 128, 0); g.stroke(); }
-const knurl = new THREE.CanvasTexture(k); knurl.wrapS = knurl.wrapT = THREE.RepeatWrapping; knurl.repeat.set(6, 2);
-// Ruido fino para el tacto de la goma
-const n = document.createElement('canvas'); n.width = n.height = 128; const ng = n.getContext('2d'), id = ng.createImageData(128, 128);
-for (let i = 0; i < id.data.length; i += 4) { const v = 110 + Math.random() * 40; id.data.set([v, v, v, 255], i); }
-ng.putImageData(id, 0, 0); const grain = new THREE.CanvasTexture(n); grain.wrapS = grain.wrapT = THREE.RepeatWrapping; grain.repeat.set(4, 4);
-
-const rubber = new THREE.MeshPhysicalMaterial({ color: 0x1f4bff, roughness: .42, clearcoat: .4, clearcoatRoughness: .5, bumpMap: grain, bumpScale: .6 });
-const face = new THREE.MeshPhysicalMaterial({ color: 0x1a40e0, roughness: .6, bumpMap: grain, bumpScale: .6 });
-const chrome = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: .18 });
-const steel = new THREE.MeshStandardMaterial({ color: 0xdddddd, metalness: 1, roughness: .38, bumpMap: knurl, bumpScale: 1.5 });
-
-const D = new THREE.Group(); S.add(D);
-const handle = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, 1.5, 48), steel); handle.rotation.z = Math.PI / 2; D.add(handle);
-for (const sd of [-1, 1]) {
-  const head = new THREE.Mesh(new THREE.CylinderGeometry(.78, .78, .82, 6, 1), [rubber, face, face]);
-  head.rotation.z = Math.PI / 2; head.position.x = sd * 1.2; D.add(head);
-  const bevel = new THREE.Mesh(new THREE.CylinderGeometry(.7, .78, .06, 6), rubber); // chaflán en las caras
-  bevel.rotation.z = sd * -Math.PI / 2; bevel.position.x = sd * 1.64; D.add(bevel);
-  const col = new THREE.Mesh(new THREE.CylinderGeometry(.27, .27, .1, 48), chrome); col.rotation.z = Math.PI / 2; col.position.x = sd * .76; D.add(col);
-}
-// Sombra suave de contacto
-const sh = document.createElement('canvas'); sh.width = sh.height = 128; const sg = sh.getContext('2d'), rg = sg.createRadialGradient(64, 64, 0, 64, 64, 64);
-rg.addColorStop(0, 'rgba(10,20,51,.35)'); rg.addColorStop(1, 'rgba(10,20,51,0)'); sg.fillStyle = rg; sg.fillRect(0, 0, 128, 128);
-const shadow = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false }));
-shadow.rotation.x = -Math.PI / 2; shadow.position.y = -1.15; S.add(shadow);
-
-function size() { const w = box.clientWidth, h = box.clientHeight; R.setSize(w, h, false); C.aspect = w / h; C.updateProjectionMatrix(); C.position.z = Math.max(4.2, 7.2 / C.aspect); /* que quepa entera a cualquier ancho */ }
-addEventListener('resize', size); size();
-let mx = 0, my = 0, vis = true, t0 = performance.now();
-if (matchMedia('(pointer:fine)').matches) addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
-new IntersectionObserver(([e]) => vis = e.isIntersecting).observe(box);
-const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-R.setAnimationLoop(now => {
-  if (!vis) return;
-  const t = (now - t0) / 1000;
-  D.rotation.y = (still ? .6 : t * .55) + mx * .8;
-  D.rotation.x = -.15 + my * .4; D.rotation.z = .08 * Math.sin(t * .7);
-  D.position.y = still ? 0 : Math.sin(t * 1.3) * .08;
-  R.render(S, C);
-});
-box.classList.add('r3d');
 </script>
 </body>
 </html>
