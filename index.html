@@ -165,7 +165,7 @@ dialog.ask[open]{animation:pop .45s cubic-bezier(.22,1,.25,1)}
 dialog.ask.kit{width:min(720px,94vw)}
 .kitbox{display:none;margin:2px 0 24px}
 .ask.kit .kitbox{display:block}
-.prev{display:grid;grid-template-columns:1fr 1fr .3fr;gap:10px;align-items:end;background:#eceff5;border-radius:20px;padding:14px 14px 8px;margin-bottom:18px}
+.prev{display:grid;grid-template-columns:1fr 1fr .62fr .28fr;gap:10px;align-items:end;background:#eceff5;border-radius:20px;padding:14px 14px 8px;margin-bottom:18px}
 /* Foto real recoloreada: color recortado con la silueta + la foto en multiplicar (conserva tejido y pliegues) */
 .ph{position:relative;margin:0;isolation:isolate}
 .ph>*:not(figcaption){position:absolute;inset:0;width:100%;height:100%}
@@ -184,7 +184,7 @@ dialog.ask.kit{width:min(720px,94vw)}
 .sw button{width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;transition:transform .2s,box-shadow .2s}
 .sw button:hover{transform:scale(1.12)}
 .sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--blue)}
-@media (max-width:560px){.prev{grid-template-columns:1fr 1fr .3fr;gap:6px;padding:10px 8px 28px}}
+@media (max-width:560px){.prev{grid-template-columns:1fr 1fr .62fr .28fr;gap:6px;padding:10px 8px 28px}}
 
 /* Qué incluye */
 .dark{background:var(--navy);color:#fff}
@@ -397,9 +397,11 @@ footer nav{display:flex;gap:18px} footer a{text-decoration:none} footer a:hover{
       <div class="prev">
         <figure class="ph" style="aspect-ratio:900/847"><div class="col" style="--m:url(img/kit/tee-front.webp)"></div><svg class="pr" id="pF" viewBox="0 0 900 847"></svg><img src="img/kit/tee-front.webp" alt=""><img class="hi" src="img/kit/tee-front.webp" alt=""><figcaption>Delante</figcaption></figure>
         <figure class="ph" style="aspect-ratio:900/866"><div class="col" style="--m:url(img/kit/tee-back.webp)"></div><svg class="pr" id="pB" viewBox="0 0 900 866"></svg><img src="img/kit/tee-back.webp" alt=""><img class="hi" src="img/kit/tee-back.webp" alt=""><figcaption>Detrás</figcaption></figure>
-        <figure class="ph" style="aspect-ratio:222/900"><div class="col" style="--m:url(img/kit/bottle-body.webp)"></div><svg class="pr" id="pBot" viewBox="0 0 222 900"></svg><img src="img/kit/bottle.webp" alt=""><img class="hi" src="img/kit/bottle.webp" alt=""><figcaption>Cantimplora</figcaption></figure>
+        <figure class="ph" style="aspect-ratio:600/947"><div class="col" style="--m:url(img/kit/mannequin-tee.webp)"></div><svg class="pr" id="pM" viewBox="0 0 600 947"></svg><img src="img/kit/mannequin.webp" alt=""><img class="hi" src="img/kit/mannequin.webp" alt=""><figcaption>Puesta</figcaption></figure>
+        <figure class="ph bt" style="aspect-ratio:222/900"><div class="col" style="--m:url(img/kit/bottle-body.webp)"></div><svg class="pr" id="pBot" viewBox="0 0 222 900"></svg><img src="img/kit/bottle.webp" alt=""><img class="hi" src="img/kit/bottle.webp" alt=""><figcaption>Cantimplora</figcaption></figure>
       </div>
       <div class="opt">Camiseta · diseño <span id="dName"></span></div><div class="designs" id="designs"></div>
+      <div class="opt">Talla <span id="sName"></span></div><div class="designs" id="sizes"></div>
       <div class="opt">Color de la camiseta <span id="tName"></span></div><div class="sw" id="teeSw"></div>
       <div class="opt">Color de la cantimplora <span id="bName"></span></div><div class="sw" id="botSw"></div>
     </div>
@@ -491,22 +493,26 @@ const DES = {
   'Banderines': [F('banderines'), (c, n) => P('banderines', 'back', 450, 185, 380, 300, c) + nm(c, n)],
   'Property': [F('property'), (c, n) => P('property', 'back', 450, 200, 380, 220, c) + nm(c, n)]
 };
-const kit = { d: 'Dorsal', t: TEE[0], b: BOT[0] };
+const kit = { s: 'M', d: 'Dorsal', t: TEE[0], b: BOT[0] };
 function swatches(el, list, key) {
   el.innerHTML = list.map(([n, h], i) => `<button type="button" style="background:${h}" aria-label="${n}" data-i="${i}"></button>`).join('');
   el.onclick = e => { const b = e.target.closest('button'); if (b) { kit[key] = list[b.dataset.i]; paint(); } };
 }
 $('designs').innerHTML = Object.keys(DES).map(d => `<button type="button">${d}</button>`).join('');
 $('designs').onclick = e => { const b = e.target.closest('button'); if (b) { kit.d = b.textContent; paint(); } };
+$('sizes').innerHTML = ['XS', 'S', 'M', 'L', 'XL', 'XXL'].map(t => `<button type="button">${t}</button>`).join('');
+$('sizes').onclick = e => { const b = e.target.closest('button'); if (b) { kit.s = b.textContent; paint(); } };
 swatches($('teeSw'), TEE, 't'); swatches($('botSw'), BOT, 'b');
 function paint() {
   const name = esc($('askName').value.trim().toUpperCase() || 'TU NOMBRE');
   const ink = light(kit.t[1]) ? '#1d2a4a' : '#efe6d2', bink = light(kit.b[1]) ? '#1d2a4a' : '#ffffff';
-  document.querySelectorAll('.ph').forEach((f, i) => { const col = i < 2 ? kit.t[1] : kit.b[1]; f.style.setProperty('--c', col); f.style.setProperty('--hi', light(col) ? 0 : .07); });
+  document.querySelectorAll('.ph').forEach((f, i) => { const col = f.classList.contains('bt') ? kit.b[1] : kit.t[1]; f.style.setProperty('--c', col); f.style.setProperty('--hi', light(col) ? 0 : .07); });
   $('pF').innerHTML = DES[kit.d][0](ink); $('pB').innerHTML = DES[kit.d][1](ink, name);
+  $('pM').innerHTML = `<g transform="translate(3 22) scale(.66)">${DES[kit.d][0](ink).replace(/m-/g, 'mm-')}</g>`;
   $('pBot').innerHTML = `<text transform="translate(124 500) rotate(-90)" text-anchor="middle" font-family="Archivo" font-weight="900" font-stretch="125%" font-size="${Math.min(46, 420 / Math.max(name.length, 1) * 1.3)}" fill="${bink}" letter-spacing="2">${name}</text><g fill="${bink}" transform="translate(91 770)"><rect y="0" width="8" height="22" rx="2"/><rect x="32" y="0" width="8" height="22" rx="2"/><rect x="8" y="8" width="24" height="6"/></g>`;
   document.querySelectorAll('.pr text[letter-spacing]').forEach(t => t.setAttribute('x', +t.getAttribute('x') + t.getAttribute('letter-spacing') / 2)); // el espaciado añade hueco al final y descentra
-  $('dName').textContent = kit.d; $('tName').textContent = kit.t[0]; $('bName').textContent = kit.b[0];
+  $('dName').textContent = kit.d; $('sName').textContent = kit.s; $('tName').textContent = kit.t[0]; $('bName').textContent = kit.b[0];
+  document.querySelectorAll('#sizes button').forEach(b => b.setAttribute('aria-pressed', b.textContent === kit.s));
   document.querySelectorAll('#designs button').forEach(b => b.setAttribute('aria-pressed', b.textContent === kit.d));
   document.querySelectorAll('#teeSw button').forEach(b => b.setAttribute('aria-pressed', TEE[b.dataset.i] === kit.t));
   document.querySelectorAll('#botSw button').forEach(b => b.setAttribute('aria-pressed', BOT[b.dataset.i] === kit.b));
@@ -528,7 +534,7 @@ $('askForm').addEventListener('submit', e => {
 
 He visto tu web y quiero empezar con el *plan de ${pick.n} meses* (${pick.p}).${+pick.n >= 6 ? `
 
-🎁 Mi kit: camiseta ${kit.d} en ${kit.t[0].toLowerCase()} y cantimplora en ${kit.b[0].toLowerCase()}.` : ''}
+🎁 Mi kit: camiseta ${kit.d} en ${kit.t[0].toLowerCase()} (talla ${kit.s}) y cantimplora en ${kit.b[0].toLowerCase()}.` : ''}
 
 ¿Cuándo podemos hablar para arrancar? 💪`;
   window.open('https://wa.me/34695277553?text=' + encodeURIComponent(msg), '_blank', 'noopener');
