@@ -18,7 +18,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Geist:wght@400;500;600&family=Graduate&family=Yellowtail&display=swap" rel="stylesheet">
 <style>
 /* Rebranding 2026-12: blanco nítido + azul eléctrico, titulares Archivo ancho y gordo. Sin librerías. */
 :root{
@@ -159,6 +159,25 @@ dialog.ask[open]{animation:pop .45s cubic-bezier(.22,1,.25,1)}
 .chips input:checked+label{background:var(--blue);border-color:var(--blue);color:#fff}
 .chips input:focus-visible+label{outline:3px solid var(--blue);outline-offset:2px}
 .ask .btn{width:100%} .ask .x{position:absolute;top:16px;right:16px;width:38px;height:38px;border:0;border-radius:10px;background:var(--bg);font-size:20px;cursor:pointer}
+
+
+/* Simulador del kit (planes de 9 y 12 meses) */
+dialog.ask.kit{width:min(720px,94vw)}
+.kitbox{display:none;margin:2px 0 24px}
+.ask.kit .kitbox{display:block}
+.prev{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;background:var(--bg);border-radius:20px;padding:14px;margin-bottom:18px}
+.prev svg{width:100%;height:auto;display:block}
+.prev svg *{transition:fill .35s}
+.opt{font-weight:600;font-size:14px;margin:14px 0 8px;display:flex;justify-content:space-between}
+.opt span{color:var(--muted);font-weight:500}
+.designs{display:flex;flex-wrap:wrap;gap:8px}
+.designs button{padding:9px 14px;border:2px solid var(--line);border-radius:999px;background:#fff;font:500 14px var(--sans);cursor:pointer}
+.designs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;transition:transform .2s,box-shadow .2s}
+.sw button:hover{transform:scale(1.12)}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--blue)}
+@media (max-width:560px){.prev{grid-template-columns:1.4fr 1fr}}
 
 /* Qué incluye */
 .dark{background:var(--navy);color:#fff}
@@ -367,6 +386,16 @@ footer nav{display:flex;gap:18px} footer a{text-decoration:none} footer a:hover{
     <p>Dime tu nombre y te abro WhatsApp con el mensaje listo para enviar.</p>
     <label for="askName">¿Cómo te llamas?</label>
     <input type="text" id="askName" required autocomplete="given-name" placeholder="Tu nombre">
+    <div class="kitbox" id="kitbox">
+      <label>Diseña tu kit de bienvenida <span class="muted" style="font-weight:400">(simulación)</span></label>
+      <div class="prev">
+        <svg viewBox="0 0 300 280" aria-label="Vista previa de la camiseta"><path id="tee" d="M95 20 L60 32 L10 72 L38 118 L66 100 L66 266 L234 266 L234 100 L262 118 L290 72 L240 32 L205 20 Q150 58 95 20Z" stroke="rgb(0 0 0/.12)" stroke-width="2"/><path d="M95 20 Q150 58 205 20" fill="none" stroke="rgb(0 0 0/.15)" stroke-width="3"/><g id="print"></g></svg>
+        <svg viewBox="0 0 120 280" aria-label="Vista previa de la cantimplora"><rect x="44" y="6" width="32" height="26" rx="6" fill="#c9ccd1"/><rect x="38" y="28" width="44" height="12" rx="3" fill="#b7bbc1"/><rect id="bot" x="30" y="38" width="60" height="232" rx="22" stroke="rgb(0 0 0/.12)" stroke-width="2"/><text id="botName" transform="translate(66 154) rotate(-90)" text-anchor="middle" font-family="Archivo" font-weight="900" font-stretch="125%" font-size="22" letter-spacing="1"></text><g id="botLogo" transform="translate(48 236)"><rect x="0" y="2" width="4" height="10" rx="1"/><rect x="20" y="2" width="4" height="10" rx="1"/><rect x="4" y="6" width="16" height="2"/></g></svg>
+      </div>
+      <div class="opt">Camiseta · diseño <span id="dName"></span></div><div class="designs" id="designs"></div>
+      <div class="opt">Color de la camiseta <span id="tName"></span></div><div class="sw" id="teeSw"></div>
+      <div class="opt">Color de la cantimplora <span id="bName"></span></div><div class="sw" id="botSw"></div>
+    </div>
     <button class="btn btn--pri" value="ok">Abrir WhatsApp <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
 </dialog>
@@ -434,19 +463,53 @@ stage.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX
 const fit = () => stage.style.height = Math.max(...cards.map(c => c.offsetHeight)) + 40 + 'px';
 addEventListener('resize', fit); fit(); go(0);
 
+// Simulador del kit: colores y diseños retro, con el nombre del cliente en directo
+const TEE = [['Crema','#efe6d2'],['Blanco','#fafafa'],['Gris jaspeado','#b9bbbd'],['Negro','#1d1d1f'],['Azul marino','#1d2a4a'],['Azul','#1f4bff'],['Verde botella','#1f4a35'],['Verde oliva','#6b6b3e'],['Burdeos','#6e1f2c'],['Rojo','#b8302a'],['Mostaza','#d9a63a'],['Chocolate','#5a3b2a']];
+const BOT = [['Beige','#d9ccb1'],['Crema','#efe6d2'],['Blanco','#f3f3f1'],['Gris piedra','#a8a6a0'],['Negro','#1d1d1f'],['Azul marino','#1d2a4a'],['Azul','#1f4bff'],['Celeste','#8fb6d9'],['Verde oliva','#6b6b3e'],['Verde oscuro','#1f4a35'],['Rojo','#b8302a'],['Burdeos','#6e1f2c'],['Mostaza','#d9a63a'],['Rosa','#d9a9a9'],['Lavanda','#b7a9d6']];
+const light = h => { const n = parseInt(h.slice(1), 16); return (.3 * (n >> 16) + .59 * (n >> 8 & 255) + .11 * (n & 255)) > 150; };
+const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+const DES = {
+  'Club': (c, n) => `<path id="arc" d="M80 120 Q150 70 220 120" fill="none"/><text font-family="Graduate" font-size="25" fill="${c}" text-anchor="middle"><textPath href="#arc" startOffset="50%">JR TRAINING CLUB</textPath></text><text x="150" y="140" font-family="Graduate" font-size="11" fill="${c}" text-anchor="middle" letter-spacing="2">EST. 2026</text><text x="150" y="196" font-family="Graduate" font-size="16" fill="${c}" text-anchor="middle">${n}</text>`,
+  'Athletic': (c, n) => `<text x="150" y="112" font-family="Graduate" font-size="30" fill="${c}" text-anchor="middle">JUANJO</text><text x="150" y="144" font-family="Graduate" font-size="30" fill="${c}" text-anchor="middle">RAMOS</text><text x="150" y="166" font-family="Graduate" font-size="10" fill="${c}" text-anchor="middle" letter-spacing="2">ATHLETIC DEPT.</text><text x="150" y="210" font-family="Graduate" font-size="14" fill="${c}" text-anchor="middle">${n}</text>`,
+  'Insignia': (c, n) => `<circle cx="150" cy="135" r="46" fill="none" stroke="${c}" stroke-width="3"/><circle cx="150" cy="135" r="34" fill="none" stroke="${c}" stroke-width="1.5"/><path id="arc2" d="M110 135 A40 40 0 0 1 190 135" fill="none"/><text font-family="Graduate" font-size="10" fill="${c}" text-anchor="middle" letter-spacing="1"><textPath href="#arc2" startOffset="50%">TRAINING CLUB</textPath></text><g fill="${c}"><rect x="128" y="128" width="6" height="16" rx="1"/><rect x="166" y="128" width="6" height="16" rx="1"/><rect x="134" y="134" width="32" height="4"/></g><text x="150" y="164" font-family="Graduate" font-size="9" fill="${c}" text-anchor="middle">${n}</text>`,
+  'Script': (c, n) => `<text x="150" y="128" font-family="Yellowtail" font-size="40" fill="${c}" text-anchor="middle">Training Club</text><rect x="92" y="140" width="116" height="3" fill="${c}"/><rect x="92" y="147" width="116" height="1.5" fill="${c}"/><text x="150" y="176" font-family="Graduate" font-size="12" fill="${c}" text-anchor="middle" letter-spacing="2">${n}</text>`
+};
+const kit = { d: 'Club', t: TEE[0], b: BOT[0] };
+function swatches(el, list, key) {
+  el.innerHTML = list.map(([n, h], i) => `<button type="button" style="background:${h}" aria-label="${n}" data-i="${i}"></button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (b) { kit[key] = list[b.dataset.i]; paint(); } };
+}
+$('designs').innerHTML = Object.keys(DES).map(d => `<button type="button">${d}</button>`).join('');
+$('designs').onclick = e => { const b = e.target.closest('button'); if (b) { kit.d = b.textContent; paint(); } };
+swatches($('teeSw'), TEE, 't'); swatches($('botSw'), BOT, 'b');
+function paint() {
+  const name = esc($('askName').value.trim().toUpperCase() || 'TU NOMBRE');
+  $('tee').setAttribute('fill', kit.t[1]);
+  $('print').innerHTML = DES[kit.d](light(kit.t[1]) ? '#1d2a4a' : '#efe6d2', name);
+  const ink = light(kit.b[1]) ? '#1d2a4a' : '#ffffff';
+  $('bot').setAttribute('fill', kit.b[1]); $('botName').textContent = name.length > 9 ? name.slice(0, 9) : name; $('botName').setAttribute('fill', ink); $('botLogo').setAttribute('fill', ink);
+  $('dName').textContent = kit.d; $('tName').textContent = kit.t[0]; $('bName').textContent = kit.b[0];
+  document.querySelectorAll('#designs button').forEach(b => b.setAttribute('aria-pressed', b.textContent === kit.d));
+  document.querySelectorAll('#teeSw button').forEach(b => b.setAttribute('aria-pressed', TEE[b.dataset.i] === kit.t));
+  document.querySelectorAll('#botSw button').forEach(b => b.setAttribute('aria-pressed', BOT[b.dataset.i] === kit.b));
+}
+$('askName').addEventListener('input', paint); paint();
+
 // Al elegir plan: pedir nombre y objetivo y abrir WhatsApp con un mensaje completo
 const ask = $('ask'); let pick = null;
 cards.forEach(c => c.querySelector('.btn').addEventListener('click', e => {
   e.preventDefault();
   pick = { n: c.querySelector('.dur').firstChild.textContent.trim(), p: c.querySelector('.price b').textContent };
-  $('askPlan').textContent = pick.n + ' meses'; ask.showModal(); $('askName').focus();
+  $('askPlan').textContent = pick.n + ' meses'; ask.classList.toggle('kit', +pick.n >= 9); paint(); ask.showModal(); $('askName').focus();
 }));
 $('askForm').addEventListener('submit', e => {
   if (e.submitter?.value !== 'ok') return;
   const name = $('askName').value.trim();
   const msg = `¡Hola Juanjo! 👋 Soy ${name}.
 
-He visto tu web y quiero empezar con el *plan de ${pick.n} meses* (${pick.p}).
+He visto tu web y quiero empezar con el *plan de ${pick.n} meses* (${pick.p}).${+pick.n >= 9 ? `
+
+🎁 Mi kit: camiseta ${kit.d} en ${kit.t[0].toLowerCase()} y cantimplora en ${kit.b[0].toLowerCase()}.` : ''}
 
 ¿Cuándo podemos hablar para arrancar? 💪`;
   window.open('https://wa.me/34695277553?text=' + encodeURIComponent(msg), '_blank', 'noopener');
