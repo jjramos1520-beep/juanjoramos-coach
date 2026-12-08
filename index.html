@@ -490,15 +490,15 @@ const DES = {
   'Script': [
     (c) => `<text x="595" y="275" font-family="Yellowtail" font-size="34" fill="${c}" text-anchor="middle">Juanjo Ramos</text>`,
     (c, n) => `<text x="450" y="300" font-family="Yellowtail" font-size="104" fill="${c}" text-anchor="middle">Training Club</text><rect x="280" y="325" width="340" height="7" fill="${c}"/><rect x="280" y="341" width="340" height="3" fill="${c}"/>` + G(450, 405, 30, n, c, 'letter-spacing="6"')],
-  'Varsity': [
-    // parche de chaqueta universitaria: JR en bloque con doble contorno
-    (c) => G(595, 300, 74, 'JR', 'none', `stroke="${c}" stroke-width="3"`) + G(595, 300, 74, 'JR', c, 'transform="translate(-4 -4)"'),
-    // nombre del cliente arriba, dorsal, y la marca abajo más pequeña
-    (c, n) => arc('aV', 'M245 285 Q450 170 655 285', 54, n, c, 'Alfa Slab One', 2) + G(450, 500, 210, '26', 'none', `stroke="${c}" stroke-width="7"`) + G(450, 500, 210, '26', c, 'transform="translate(10 -10)" opacity=".9"') + `<text x="450" y="560" font-family="Archivo" font-weight="900" font-stretch="125%" font-size="22" fill="${c}" text-anchor="middle" letter-spacing="8">JUANJO RAMOS</text>`],
+  'Setenta': [
+    // arcoíris de los 70 en pequeño con JR debajo, en el pecho izquierdo
+    (c) => [30, 23, 16].map(r => `<path d="M${595 - r} 270 A${r} ${r} 0 0 1 ${595 + r} 270" fill="none" stroke="${c}" stroke-width="4.5"/>`).join('') + A(595, 298, 20, 'JR', c),
+    // detrás: tres arcos retro, JR grande, TRAINING CLUB y el nombre
+    (c, n) => [130, 104, 78].map(r => `<path d="M${450 - r} 330 A${r} ${r} 0 0 1 ${450 + r} 330" fill="none" stroke="${c}" stroke-width="16"/>`).join('') + A(450, 326, 50, 'JR', c) + `<text x="450" y="400" font-family="Bowlby One SC" font-size="40" fill="${c}" text-anchor="middle">TRAINING CLUB</text>` + A(450, 450, 28, n, c, 'letter-spacing="3"')],
   'Más fuerte': [
     (c) => `<text x="450" y="262" font-family="Bowlby One SC" font-size="40" fill="${c}" text-anchor="middle">JR</text><text x="450" y="290" font-family="Bowlby One SC" font-size="17" fill="${c}" text-anchor="middle" letter-spacing="3">TRAINING CLUB</text>`,
-    // fútbol americano universitario: letra gorda con sombra en contorno 
-    (c, n) => { const B = (y, t, sz = 72) => `<text x="453" y="${y + 6}" font-family="Bowlby One SC" font-size="${sz}" fill="none" stroke="${c}" stroke-width="2.5" text-anchor="middle">${t}</text><text x="447" y="${y}" font-family="Bowlby One SC" font-size="${sz}" fill="${c}" text-anchor="middle">${t}</text>`;
+    // fútbol americano universitario: letra gorda  
+    (c, n) => { const B = (y, t, sz = 72) => `<text x="450" y="${y}" font-family="Bowlby One SC" font-size="${sz}" fill="${c}" text-anchor="middle">${t}</text>`;
       return B(260, 'MÁS FUERTE', 66) + B(340, 'CADA') + B(420, 'SEMANA') + bell(450, 462, 1.2, c) + G(450, 512, 20, 'JR TRAINING CLUB', c, 'letter-spacing="6"') + G(450, 554, 28, n, c, 'letter-spacing="4"') ; }]
 };
 const kit = { d: 'Club', t: TEE[0], b: BOT[0] };
