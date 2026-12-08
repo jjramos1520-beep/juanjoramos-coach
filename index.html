@@ -481,6 +481,12 @@ const G = (x, y, sz, t, c, extra = '') => `<text x="${x}" y="${y}" font-family="
 const A = (x, y, sz, t, c, extra = '') => `<text x="${x}" y="${y}" font-family="Alfa Slab One" font-size="${sz}" fill="${c}" text-anchor="middle" ${extra}>${t}</text>`;
 const arc = (id, d, sz, t, c, font = 'Alfa Slab One', ls = 1) => `<path id="${id}" d="${d}" fill="none"/><text font-family="${font}" font-size="${sz}" fill="${c}" text-anchor="middle" letter-spacing="${ls}"><textPath href="#${id}" startOffset="50%">${t}</textPath></text>`;
 const bell = (x, y, k, c) => `<g fill="${c}" transform="translate(${x} ${y}) scale(${k})"><rect x="-23" y="-10" width="8" height="20" rx="2"/><rect x="15" y="-10" width="8" height="20" rx="2"/><rect x="-15" y="-3" width="30" height="6"/></g>`;
+// corona de laurel: hojas a lo largo de dos arcos simétricos
+const laurel = (cx, cy, r, k, c) => { let h = '';
+  for (let i = 0; i < 9; i++) { const t = (25 + i * 15) * Math.PI / 180, dy = r * Math.cos(t), dx = r * Math.sin(t), deg = t * 180 / Math.PI;
+    for (const sd of [-1, 1]) { const x = (cx + sd * dx).toFixed(1), y = (cy + dy).toFixed(1);
+      h += `<ellipse cx="${x}" cy="${y}" rx="${14 * k}" ry="${5.5 * k}" fill="${c}" transform="rotate(${sd * (-deg - 25)} ${x} ${y})"/>`; } }
+  return h; };
 const DES = {
   'Club': [
     // escudo pequeño: mancuerna con TRAINING CLUB en arco y EST. 26 debajo
@@ -496,6 +502,12 @@ const DES = {
     // detrás: nombre del cliente en cursiva de béisbol con cola, JR TRAINING CLUB debajo y JUANJO RAMOS abajo del todo
     (c, n) => { const nm = n.charAt(0) + n.slice(1).toLowerCase();
       return `<g transform="rotate(-7 450 300)"><text x="450" y="315" font-family="Yellowtail" font-size="${Math.min(130, 760 / Math.max(nm.length, 4))}" fill="${c}" text-anchor="middle">${nm}</text><path d="M330 345 Q470 365 640 318 Q660 312 668 300" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round"/></g>` + G(450, 420, 26, 'JR TRAINING CLUB', c, 'letter-spacing="5"') + G(450, 760, 16, 'JUANJO RAMOS', c, 'letter-spacing="6"'); }],
+  'Dorsal': [
+    (c) => arc('fD', 'M560 262 Q595 244 630 262', 13, 'TRAINING CLUB', c, 'Graduate', 1) + G(595, 300, 34, '26', c),
+    (c, n) => arc('aD', 'M250 300 Q450 190 650 300', 46, 'TRAINING CLUB', c, 'Graduate', 2) + G(450, 440, 130, '26', c) + `<rect x="345" y="462" width="210" height="9" fill="${c}"/><rect x="345" y="480" width="210" height="9" fill="${c}"/>` + G(450, 760, 16, n, c, 'letter-spacing="6"')],
+  'Laurel': [
+    (c) => laurel(595, 275, 30, .38, c) + bell(595, 275, .7, c),
+    (c, n) => arc('aL', 'M265 300 Q450 195 635 300', 38, 'JR ATHLETIC CLUB', c, 'Graduate', 2) + laurel(450, 385, 85, 1, c) + bell(450, 385, 2, c) + G(450, 500, 20, 'EST. 2026', c, 'letter-spacing="5"') + G(450, 760, 16, n, c, 'letter-spacing="6"')],
   'Más fuerte': [
     (c) => `<text x="450" y="262" font-family="Bowlby One SC" font-size="40" fill="${c}" text-anchor="middle">JR</text><text x="450" y="290" font-family="Bowlby One SC" font-size="17" fill="${c}" text-anchor="middle" letter-spacing="3">TRAINING CLUB</text>`,
     // fútbol americano universitario: letra gorda  
