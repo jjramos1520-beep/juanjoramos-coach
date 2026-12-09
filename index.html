@@ -28,7 +28,8 @@
   --sans:"Geist",ui-sans-serif,system-ui,sans-serif; --disp:"Archivo","Arial Black",sans-serif;
 }
 *{box-sizing:border-box} html,body{margin:0} html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+html{overflow-x:clip}
 a{color:inherit} :focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
 .wrap{width:min(100% - 2*var(--gut),1200px);margin-inline:auto}
 h1,h2,.disp{font-family:var(--disp);font-weight:900;font-stretch:118%;text-transform:uppercase;letter-spacing:-.02em;line-height:.92;margin:0}
