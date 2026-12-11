@@ -660,8 +660,10 @@ async function go(i,e){
 $("prev").onclick=()=>go((cur+plans.length-1)%plans.length);
 $("next").onclick=()=>go((cur+1)%plans.length);
 addEventListener("keydown",e=>{if(scrollY>innerHeight*.6||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==="ArrowRight")$("next").click();if(e.key==="ArrowLeft")$("prev").click()});
-let sx=null;hero.addEventListener("pointerdown",e=>{if(!e.target.closest("button,a,.panel"))sx=e.clientX});
-hero.addEventListener("pointerup",e=>{if(sx!==null&&Math.abs(e.clientX-sx)>50)(e.clientX<sx?$("next"):$("prev")).click();sx=null});
+// deslizar en horizontal cambia de plan; se anula si el gesto empieza en el panel o el navegador lo toma como scroll
+let sx=null,sy=0;hero.addEventListener("pointerdown",e=>{sx=e.target.closest("button,a,.panel")?null:e.clientX;sy=e.clientY});
+hero.addEventListener("pointercancel",()=>sx=null);
+hero.addEventListener("pointerup",e=>{const dx=e.clientX-sx;if(sx!==null&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(e.clientY-sy)*1.5)(dx<0?$("next"):$("prev")).click();sx=null});
 addEventListener("resize",fitTitle);
 document.querySelectorAll(".opts").forEach(g=>g.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;g.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===t));calc()}));
 
@@ -788,7 +790,7 @@ function frame(){
   if(dy||!frame.done){frame.done=1;
     $("readbar").style.transform=`scaleX(${y/maxScroll})`;
     const h=hero.offsetHeight;
-    if(!calm&&y<=h){const q=y/h;heroIn.style.transform=`translate3d(0,${y*.25}px,0)`;heroIn.style.opacity=1-q*1.1;gh.style.transform=`translate3d(0,${y*-.35}px,0)`}
+    if(!calm&&y<=h&&innerWidth>760){const q=y/h;heroIn.style.transform=`translate3d(0,${y*.25}px,0)`;heroIn.style.opacity=1-q*1.1;gh.style.transform=`translate3d(0,${y*-.35}px,0)`}
     $("hdr").classList.toggle("solid",y>innerHeight-80);
     scrollFx();
   }
